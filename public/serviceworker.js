@@ -1,16 +1,22 @@
 const CACHE_NAME = 'lite-cache-v3';
 const FILES_TO_CACHE = [
-    '/css/app.css',
-    '/js/app.js',
-    '/offline.html',
-    '/images/icons/icon-192x192.png',
-    '/images/icons/icon-512x512.png'
+    '/assets/css/bootstrap.min.css',
+    '/assets/css/style.css',
+    '/assets/css/custom.css',
+    '/assets/img/iconp.png',
+    '/assets/img/favicon.png',
 ];
 
 // Install - cache only static assets
 self.addEventListener('install', event => {
     event.waitUntil(
-        caches.open(CACHE_NAME).then(cache => cache.addAll(FILES_TO_CACHE))
+        caches.open(CACHE_NAME).then(cache => {
+            return Promise.allSettled(
+                FILES_TO_CACHE.map(file =>
+                    cache.add(file).catch(err => console.warn('Failed to cache:', file, err))
+                )
+            );
+        })
     );
     self.skipWaiting();
 });
@@ -25,21 +31,34 @@ self.addEventListener('activate', event => {
     self.clients.claim();
 });
 
-// Fetch - serve static assets from cache, dynamic pages always from network
+// Fetch - NEVER cache HTML, always from network
 self.addEventListener('fetch', event => {
-    const url = new URL(event.request.url);
+    const request = event.request;
+    const url = new URL(request.url);
 
+    // ✅ Always fetch HTML from network (your Laravel pages)
+    if (request.headers.get('Accept') && request.headers.get('Accept').includes('text/html')) {
+        event.respondWith(
+            fetch(request).catch(() => caches.match('/'))
+        );
+        return;
+    }
+
+    // ✅ Serve static assets from cache
     if (FILES_TO_CACHE.includes(url.pathname)) {
         event.respondWith(
-            caches.match(event.request).then(resp => resp || fetch(event.request))
+            caches.match(request).then(resp => resp || fetch(request))
         );
-    } else {
-        // Always fetch dynamic content from server
-        event.respondWith(fetch(event.request).catch(() => caches.match('/offline.html')));
+        return;
     }
+
+    // Everything else — network first
+    event.respondWith(
+        fetch(request).catch(() => caches.match(request))
+    );
 });
 
-// Message listener - skip waiting
+// Message listener
 self.addEventListener('message', event => {
     if (event.data && event.data.type === 'SKIP_WAITING') {
         self.skipWaiting();

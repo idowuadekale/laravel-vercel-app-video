@@ -144,8 +144,8 @@
                                     <!-- Social Icons -->
                                     <div class="social-icons-wrapper" data-animation="fadeInUp" data-delay="1.2s">
                                         <!-- <a href="https://wa.me/YOUR_NUMBER" target="_blank" class="social-icon whatsapp">
-                                                                                                                                                                                                                                                                                                                                                                                                                                            <i class="fab fa-whatsapp"></i>
-                                                                                                                                                                                                                                                                                                                                                                                                                                        </a> -->
+                                                                                                                                                                                                                                                                                                                                                                                                                                                        <i class="fab fa-whatsapp"></i>
+                                                                                                                                                                                                                                                                                                                                                                                                                                                    </a> -->
                                         @if ($social?->twitter)
                                             <a href="{{ $social?->twitter ?: 'javascript:void(0)' }}" target="_blank"
                                                 class="social-icon facebook">
@@ -194,8 +194,8 @@
                                         </p>
                                     @endif
                                     <!-- <a data-animation="fadeInLeft" data-delay="1.0s" href="industries.html"
-                                                                                                                                                                                                                                                                                                                                                                                                                                        class="btn hero-btn rounded">Join Us
-                                                                                                                                                                                                                                                                                                                                                                                                                                    </a> -->
+                                                                                                                                                                                                                                                                                                                                                                                                                                                    class="btn hero-btn rounded">Join Us
+                                                                                                                                                                                                                                                                                                                                                                                                                                                </a> -->
                                 </div>
 
                             </div>
@@ -321,7 +321,7 @@
                     <p class="mr-3">
                         {{ $landing?->about_info ?:
                             ' Rooted in love, truth, and purpose, we are a Christ-centered community on LASU main campus
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            committed to worship, growth, and fellowship.' }}
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    committed to worship, growth, and fellowship.' }}
                     </p>
                     <p><span class="uppercase">Motto:</span> “Remember now your creator in the days of your youth.” Eccl.
                         12:1.</p>
@@ -1028,10 +1028,10 @@
             const sliderArea = document.querySelector('.slider-area');
 
             const images = [
-                '/assets/img/hero/hero4.png',
                 @foreach ($images as $image)
                     '{{ $image }}',
                 @endforeach
+                '/assets/img/hero/hero4.png',
             ];
 
             let current = 0;
@@ -1199,6 +1199,10 @@
                 items: 1,
                 loop: true,
                 nav: true,
+                navText: [
+                    '<i class="fa-solid fa-angle-left"></i>',
+                    '<i class="fa-solid fa-angle-right"></i>'
+                ],
                 dots: false,
                 autoplay: true,
                 autoplayTimeout: 5000,

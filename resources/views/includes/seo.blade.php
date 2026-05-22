@@ -31,6 +31,7 @@
 <!-- PWA / Mobile -->
 <meta name="theme-color" content="#ffffff">
 <meta name="application-name" content="LASU C&S Fellowship">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="LASU C&S">
 
