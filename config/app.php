@@ -14,8 +14,9 @@ return [
     |
     */
 
-    'name' => env('APP_NAME', 'Laravel'),
+    'name' => env('APP_NAME', 'LASU CNS Chapter'),
     'mail' => env('APP_MAIL', 'idowu.s.adekale@gmail.com'),
+    'logo_url' => env('APP_LOGO_URL', null),
 
     /*
     |--------------------------------------------------------------------------
