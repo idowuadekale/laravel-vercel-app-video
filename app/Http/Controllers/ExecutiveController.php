@@ -19,13 +19,15 @@ class ExecutiveController extends Controller
                 WHEN position = 'President' THEN 1
                 WHEN position = 'Vice President' THEN 2
                 WHEN position = 'Chapter Secretary' THEN 3
-                WHEN position = 'Assistant Chapter Secretary' THEN 4
+                WHEN position = 'Prayer Coordinator' THEN 4
                 WHEN position = 'Female Coordinator' THEN 5
-                ELSE 6
+                WHEN position = 'Evangelism Coordinator' THEN 6
+                WHEN position = 'Assistant Chapter Secretary' THEN 7
+                ELSE 8
             END
-        ")->orderBy('position', 'asc')->paginate(10);
+        ")->orderBy('position', 'asc')->paginate(12);
 
-        $secretaries = Secretary::paginate(10);
+        $secretaries = Secretary::paginate(12);
         $AdmYear = AdministrationYear::first();
 
         return view('executives.index', compact('executives', 'secretaries', 'AdmYear'));

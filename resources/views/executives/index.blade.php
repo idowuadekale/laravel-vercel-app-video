@@ -116,7 +116,7 @@
                                 </div>
                                 <div class="team-caption team-caption2">
                                     <h3><a href="{{ $executive->image }}" class="img-pop-up">{{ $executive->name }}</a></h3>
-                                    <p>{{ $executive->position }}</p>
+                                    <p class="capitalize">{{ $executive->position }}</p>
                                 </div>
                             </div>
                         </div>
@@ -207,5 +207,38 @@
 
 @endsection
 @section('script')
-    <script></script>
+    <script>
+        const searchInput = document.getElementById('searchInput');
+        const clearButton = document.getElementById('clearButton');
+
+        searchInput.addEventListener('input', function() {
+            const query = this.value.toLowerCase();
+
+            // Show/hide clear button
+            clearButton.style.display = query ? 'block' : 'none';
+
+            // Filter executives
+            document.querySelectorAll('#executivesContainer .col-lg-3').forEach(function(card) {
+                const name = card.querySelector('h3').textContent.toLowerCase();
+                const position = card.querySelector('p').textContent.toLowerCase(); // ← add
+                card.style.display = (name.includes(query) || position.includes(query)) ? '' : 'none';
+            });
+
+            // Filter secretaries
+            document.querySelectorAll('#secretariesContainer .col-lg-3').forEach(function(card) {
+                const name = card.querySelector('h3').textContent.toLowerCase();
+                const position = card.querySelector('p').textContent.toLowerCase(); // ← add
+                card.style.display = (name.includes(query) || position.includes(query)) ? '' : 'none';
+            });
+        });
+
+        clearButton.addEventListener('click', function() {
+            searchInput.value = '';
+            clearButton.style.display = 'none';
+
+            // Show all cards again
+            document.querySelectorAll('#executivesContainer .col-lg-3, #secretariesContainer .col-lg-3')
+                .forEach(card => card.style.display = '');
+        });
+    </script>
 @endsection

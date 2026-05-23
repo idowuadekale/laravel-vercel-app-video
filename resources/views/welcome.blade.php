@@ -144,8 +144,8 @@
                                     <!-- Social Icons -->
                                     <div class="social-icons-wrapper" data-animation="fadeInUp" data-delay="1.2s">
                                         <!-- <a href="https://wa.me/YOUR_NUMBER" target="_blank" class="social-icon whatsapp">
-                                                                                                                                                                                                                                                                                                                                                                                                                                                        <i class="fab fa-whatsapp"></i>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                    </a> -->
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                <i class="fab fa-whatsapp"></i>
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            </a> -->
                                         @if ($social?->twitter)
                                             <a href="{{ $social?->twitter ?: 'javascript:void(0)' }}" target="_blank"
                                                 class="social-icon facebook">
@@ -194,8 +194,8 @@
                                         </p>
                                     @endif
                                     <!-- <a data-animation="fadeInLeft" data-delay="1.0s" href="industries.html"
-                                                                                                                                                                                                                                                                                                                                                                                                                                                    class="btn hero-btn rounded">Join Us
-                                                                                                                                                                                                                                                                                                                                                                                                                                                </a> -->
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            class="btn hero-btn rounded">Join Us
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        </a> -->
                                 </div>
 
                             </div>
@@ -321,7 +321,7 @@
                     <p class="mr-3">
                         {{ $landing?->about_info ?:
                             ' Rooted in love, truth, and purpose, we are a Christ-centered community on LASU main campus
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    committed to worship, growth, and fellowship.' }}
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    committed to worship, growth, and fellowship.' }}
                     </p>
                     <p><span class="uppercase">Motto:</span> “Remember now your creator in the days of your youth.” Eccl.
                         12:1.</p>
@@ -395,7 +395,7 @@
                         <hr>
                         <p>
                             Our fellowship is guided by a team of passionate leaders who serve with humility and follow
-                            Christ’s example. Leadership here isn’t about titles—it’s about helping others grow, building
+                            Christ’s example. Leadership here isn’t about titles, it’s about helping others grow, building
                             community, and letting God lead. Whether you’re new or have been with us for a while, our
                             leaders are here to support, encourage, and inspire you in your spiritual journey.
                         </p>
@@ -482,10 +482,10 @@
                         <div class="team-caption">
                             @if ($president)
                                 <h3><a href="javascript:void(0)">{{ $president->name }}</a></h3>
-                                <p>Fellowship {{ $president->position }}</p>
+                                <p>Chapter {{ $president->position }}</p>
                             @else
                                 <h3><a href="javascript:void(0)">*******</a></h3>
-                                <p>Fellowship President</p>
+                                <p>Chapter President</p>
                             @endif
                         </div>
                     </div>
@@ -1048,20 +1048,15 @@
             function changeBackground() {
                 const next = (current + 1) % images.length;
                 const nextImage = images[next];
+                console.log('Switching to image:', next, nextImage); // ← add this
 
-                preloadImage(nextImage);
-
-                const temp = new Image();
-                temp.src = nextImage;
-                temp.onload = () => {
-                    sliderArea.classList.remove('active');
-                    setTimeout(() => {
-                        sliderArea.style.backgroundImage = `url(${nextImage})`;
-                        void sliderArea.offsetWidth; // restart animation
-                        sliderArea.classList.add('active');
-                        current = next;
-                    }, 300);
-                };
+                sliderArea.classList.remove('active');
+                setTimeout(() => {
+                    sliderArea.style.backgroundImage = `url(${nextImage})`;
+                    void sliderArea.offsetWidth;
+                    sliderArea.classList.add('active');
+                    current = next;
+                }, 300);
             }
 
             // Initial background
@@ -1070,7 +1065,7 @@
 
             if (images.length > 1) preloadImage(images[1]);
 
-            setInterval(changeBackground, 9000);
+            setInterval(changeBackground, 5000);
             //####################### Slider Background Image Changer End
             //############################################## Announcement PopUp
             const modal = new bootstrap.Modal(document.getElementById('announcementModal'));
