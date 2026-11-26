@@ -7,34 +7,50 @@ use Illuminate\Http\Request;
 
 class AuditTrailController extends Controller
 {
-    // Page view
-    public function index()
+    public function index(Request $request)
     {
-        $users = AuditTrail::select('user_name')->distinct()->pluck('user_name');
-        return view('audit.index', compact('users'));
+        return view('audit.index', [
+            'logs' => $this->filtered($request)->latest('id')->paginate(25)->withQueryString(),
+            'users' => AuditTrail::whereNotNull('user_name')->distinct()->orderBy('user_name')->pluck('user_name'),
+            'models' => AuditTrail::distinct()->orderBy('model')->pluck('model'),
+            'filters' => $request->only(['user', 'action', 'model', 'from', 'to']),
+        ]);
     }
 
-    // AJAX endpoint for DataTables
-    public function ajaxLogs(Request $request)
+    public function export(Request $request)
     {
-        // Get logs ordered by created_at DESC (latest first)
-        $logs = AuditTrail::orderBy('created_at', 'desc')->get();
+        $query = $this->filtered($request)->latest('id');
 
-        // Format JSON and send
-        $logs->transform(function($log) {
-            return [
-                'id' => $log->id,
-                'user_name' => $log->user_name,
-                'action' => $log->action,
-                'model' => $log->model,
-                'model_id' => $log->model_id,
-                'changes' => $log->changes,
-                'ip_address' => $log->ip_address,
-                'device' => $log->device,
-                'created_at' => $log->created_at->format('Y-m-d H:i:s') // ISO format for correct sorting
-            ];
-        });
+        return response()->streamDownload(function () use ($query) {
+            $out = fopen('php://output', 'w');
+            fputcsv($out, ['Time', 'User', 'Action', 'Model', 'Model ID', 'Changes', 'IP', 'Device']);
 
-        return response()->json(['data' => $logs]);
+            $query->chunk(500, function ($rows) use ($out) {
+                foreach ($rows as $log) {
+                    fputcsv($out, [
+                        $log->created_at?->format('Y-m-d H:i:s'),
+                        $log->user_name,
+                        $log->action,
+                        $log->model,
+                        $log->model_id,
+                        json_encode($log->changes, JSON_UNESCAPED_UNICODE),
+                        $log->ip_address,
+                        $log->device,
+                    ]);
+                }
+            });
+
+            fclose($out);
+        }, 'audit-trail-'.date('Ymd-His').'.csv', ['Content-Type' => 'text/csv']);
+    }
+
+    private function filtered(Request $request)
+    {
+        return AuditTrail::query()
+            ->when($request->filled('user'), fn ($q) => $q->where('user_name', $request->user))
+            ->when($request->filled('action'), fn ($q) => $q->where('action', $request->action))
+            ->when($request->filled('model'), fn ($q) => $q->where('model', $request->model))
+            ->when($request->filled('from'), fn ($q) => $q->whereDate('created_at', '>=', $request->from))
+            ->when($request->filled('to'), fn ($q) => $q->whereDate('created_at', '<=', $request->to));
     }
 }

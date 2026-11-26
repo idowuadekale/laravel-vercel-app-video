@@ -1,66 +1,113 @@
-const CACHE_NAME = 'lite-cache-v3';
-const FILES_TO_CACHE = [
-    '/assets/css/bootstrap.min.css',
-    '/assets/css/style.css',
-    '/assets/css/custom.css',
-    '/assets/img/iconp.png',
-    '/assets/img/favicon.png',
-];
+/* LASU C&S service worker
+ *  - public pages: network first (4 s), fall back to the last copy you visited, then /offline.html
+ *  - CSS / JS / icons: stale-while-revalidate
+ *  - admin, forms, logins and every non-GET request: never touched (offline.html only if the network is down)
+ *  Bump VERSION when this file's strategy changes; old caches are deleted on activate.
+ */
+const VERSION = 'v5';
+const STATIC = `static-${VERSION}`;
+const PAGES = `pages-${VERSION}`;
+const KEEP = [STATIC, PAGES];
+const PRECACHE = ['/offline.html', '/icons/icon-192.png', '/icons/icon-512.png'];
 
-// Install - cache only static assets
-self.addEventListener('install', event => {
+// Only these public pages are stored for offline use (everything else, including admin, is network-only)
+const PUBLIC_PAGE = /^\/(?:aboutus|contact|executives|galleries|programs|program\/[^/]+|announcements|announcements\/[^/]+\/show|leaders|birthdays)?$/;
+
+self.addEventListener('install', (event) => {
     event.waitUntil(
-        caches.open(CACHE_NAME).then(cache => {
-            return Promise.allSettled(
-                FILES_TO_CACHE.map(file =>
-                    cache.add(file).catch(err => console.warn('Failed to cache:', file, err))
-                )
-            );
+        caches.open(STATIC)
+            .then((cache) => Promise.allSettled(PRECACHE.map((url) => cache.add(url))))
+            .then(() => self.skipWaiting())
+    );
+});
+
+self.addEventListener('activate', (event) => {
+    event.waitUntil(
+        caches.keys()
+            .then((keys) => Promise.all(keys.filter((k) => !KEEP.includes(k)).map((k) => caches.delete(k))))
+            .then(() => self.clients.claim())
+    );
+});
+
+self.addEventListener('message', (event) => {
+    if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
+});
+
+self.addEventListener('fetch', (event) => {
+    const req = event.request;
+    if (req.method !== 'GET') return;
+
+    const url = new URL(req.url);
+    if (url.origin !== self.location.origin) return; // fonts, Cloudinary, etc. use the browser's own cache
+
+    if (req.mode === 'navigate') {
+        event.respondWith(PUBLIC_PAGE.test(url.pathname) ? publicPage(req) : networkOrOffline(req));
+        return;
+    }
+
+    if (/^\/(?:assets|build|icons)\//.test(url.pathname)) {
+        event.respondWith(staleWhileRevalidate(req));
+    }
+});
+
+async function offlinePage() {
+    return (await caches.match('/offline.html')) || new Response('You are offline.', { status: 503, headers: { 'Content-Type': 'text/plain' } });
+}
+
+async function networkOrOffline(req) {
+    try {
+        return await fetch(req);
+    } catch (e) {
+        return offlinePage();
+    }
+}
+
+async function publicPage(req) {
+    const cache = await caches.open(PAGES);
+    const store = (res) => {
+        if (res && res.ok && res.type === 'basic' && !res.redirected) {
+            cache.put(req, res.clone()).then(() => trim(PAGES, 30));
+        }
+        return res;
+    };
+
+    const network = fetch(req);
+    const outcome = await Promise.race([
+        network.then((res) => ({ res }), () => ({ failed: true })),
+        new Promise((resolve) => setTimeout(() => resolve({ slow: true }), 4000)),
+    ]);
+
+    if (outcome.res) return store(outcome.res);
+
+    const cached = await cache.match(req);
+    if (outcome.failed) return cached || offlinePage();
+
+    // slow connection: show the saved copy now if we have one, otherwise keep waiting for the network
+    if (cached) {
+        network.then(store).catch(() => {});
+        return cached;
+    }
+    try {
+        return store(await network);
+    } catch (e) {
+        return offlinePage();
+    }
+}
+
+async function staleWhileRevalidate(req) {
+    const cache = await caches.open(STATIC);
+    const cached = await cache.match(req);
+    const refresh = fetch(req)
+        .then((res) => {
+            if (res && res.ok && res.type === 'basic') cache.put(req, res.clone()).then(() => trim(STATIC, 60));
+            return res;
         })
-    );
-    self.skipWaiting();
-});
+        .catch(() => null);
+    return cached || (await refresh) || Response.error();
+}
 
-// Activate - clean old caches
-self.addEventListener('activate', event => {
-    event.waitUntil(
-        caches.keys().then(keys =>
-            Promise.all(keys.map(key => key !== CACHE_NAME && caches.delete(key)))
-        )
-    );
-    self.clients.claim();
-});
-
-// Fetch - NEVER cache HTML, always from network
-self.addEventListener('fetch', event => {
-    const request = event.request;
-    const url = new URL(request.url);
-
-    // ✅ Always fetch HTML from network (your Laravel pages)
-    if (request.headers.get('Accept') && request.headers.get('Accept').includes('text/html')) {
-        event.respondWith(
-            fetch(request).catch(() => caches.match('/'))
-        );
-        return;
-    }
-
-    // ✅ Serve static assets from cache
-    if (FILES_TO_CACHE.includes(url.pathname)) {
-        event.respondWith(
-            caches.match(request).then(resp => resp || fetch(request))
-        );
-        return;
-    }
-
-    // Everything else — network first
-    event.respondWith(
-        fetch(request).catch(() => caches.match(request))
-    );
-});
-
-// Message listener
-self.addEventListener('message', event => {
-    if (event.data && event.data.type === 'SKIP_WAITING') {
-        self.skipWaiting();
-    }
-});
+async function trim(name, max) {
+    const cache = await caches.open(name);
+    const keys = await cache.keys();
+    for (let i = 0; i < keys.length - max; i++) await cache.delete(keys[i]);
+}

@@ -1,0 +1,5 @@
+@extends('errors.layout')
+@section('title', 'Access denied')
+@section('code', '403')
+@section('headline', 'You do not have access to this page')
+@section('message', 'This area is only for people with the right permission. If you think this is a mistake, please contact the fellowship leaders.')

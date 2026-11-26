@@ -1,223 +1,89 @@
-@extends('layouts.default')
-@section('title', 'Audit Trail')
-@section('TopSectionName', 'Audit Trail Overview')
+@php
+    $badge = ['created' => 'bg-emerald-100 text-emerald-700', 'updated' => 'bg-brand-100 text-brand-700', 'deleted' => 'bg-cross-500/10 text-cross-700'];
+    $flat = fn ($v) => is_array($v) ? json_encode($v, JSON_UNESCAPED_UNICODE) : (string) $v;
+@endphp
+<x-app-layout>
+    <x-slot name="header">Audit trail</x-slot>
+    <x-slot name="actions">
+        <a href="{{ route('audit.export', $filters) }}" class="btn btn-outline btn-sm"><x-icon name="download" class="h-3.5 w-3.5" /> Export CSV</a>
+    </x-slot>
 
-@section('style')
-    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css">
-    <link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.4.2/css/buttons.dataTables.min.css">
-    <style>
-        pre.json-box {
-            background: #1e1e1e;
-            color: #00ffea;
-            padding: 10px;
-            border-radius: 8px;
-            font-size: 12px;
-            max-height: 200px;
-            overflow: auto;
-
-            /* ✅ wrap long lines */
-            white-space: pre-wrap;
-            /* preserve line breaks but allow wrapping */
-            word-wrap: break-word;
-            /* wrap long words */
-            word-break: break-word;
-            /* ensures very long words break */
-        }
-
-        .badge-created {
-            background: #28a745;
-            color: #fff;
-        }
-
-        .badge-updated {
-            background: #ffc107;
-            color: #000;
-        }
-
-        .badge-deleted {
-            background: #dc3545;
-            color: #fff;
-        }
-
-        .filter-box {
-            margin-bottom: 15px;
-        }
-    </style>
-@endsection
-
-@section('content')
-    @include('includes.topsection')
-
-    <section class="button-area">
-        <div class="container box_1170 border-top-generic">
-            <h2 class="contact-title mb-3">Audit Trail Logs</h2>
-
-            <!-- Filters -->
-            <div class="filter-box row mb-2">
-                <div class="col-md-3 mb-1">
-                    <select id="filterUser" class="form-control">
-                        <option value="">Filter by user</option>
-                        @foreach ($users as $user)
-                            <option value="{{ $user }}">{{ $user }}</option>
-                        @endforeach
-                    </select>
+    <div class="grid gap-6">
+        <x-admin.card>
+            <form method="GET" action="{{ route('audit.index') }}" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-6 lg:items-end">
+                <div>
+                    <label for="user" class="field-label">User</label>
+                    <select id="user" name="user" class="field-input"><option value="">All</option>@foreach ($users as $u)<option value="{{ $u }}" @selected(($filters['user'] ?? '') === $u)>{{ $u }}</option>@endforeach</select>
                 </div>
-                <div class="col-md-3 mb-1">
-                    <input type="date" id="filterFrom" class="form-control">
+                <div>
+                    <label for="action" class="field-label">Action</label>
+                    <select id="action" name="action" class="field-input"><option value="">All</option>@foreach (['created', 'updated', 'deleted'] as $a)<option value="{{ $a }}" @selected(($filters['action'] ?? '') === $a)>{{ ucfirst($a) }}</option>@endforeach</select>
                 </div>
-                <div class="col-md-3 mb-1">
-                    <input type="date" id="filterTo" class="form-control">
+                <div>
+                    <label for="model" class="field-label">Record type</label>
+                    <select id="model" name="model" class="field-input"><option value="">All</option>@foreach ($models as $m)<option value="{{ $m }}" @selected(($filters['model'] ?? '') === $m)>{{ $m }}</option>@endforeach</select>
                 </div>
-                <div class="col-md-2 mb-1">
-                    <button id="clearFilters" class="btn btn-secondary w-100">Clear Filters</button>
+                <div>
+                    <label for="from" class="field-label">From</label>
+                    <input id="from" type="date" name="from" value="{{ $filters['from'] ?? '' }}" class="field-input">
                 </div>
-            </div>
+                <div>
+                    <label for="to" class="field-label">To</label>
+                    <input id="to" type="date" name="to" value="{{ $filters['to'] ?? '' }}" class="field-input">
+                </div>
+                <div class="flex gap-2">
+                    <button type="submit" class="btn btn-dark btn-sm flex-1">Filter</button>
+                    @if (array_filter($filters))<a href="{{ route('audit.index') }}" class="btn btn-outline btn-sm">Reset</a>@endif
+                </div>
+            </form>
+        </x-admin.card>
 
-            <table id="auditTable" class="display table table-bordered table-striped">
-                <thead>
-                    <tr>
-                        <th>S/N</th>
-                        <th>User</th>
-                        <th>Action</th>
-                        <th>Model</th>
-                        <th>Model ID</th>
-                        <th>Changes</th>
-                        <th>IP</th>
-                        <th>Device</th>
-                        <th>Time</th>
-                    </tr>
-                </thead>
-                <tbody></tbody>
-            </table>
-        </div>
-    </section>
-@endsection
-
-@section('script')
-    <script src="https://code.jquery.com/jquery-3.7.0.js"></script>
-    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
-    <script src="https://cdn.datatables.net/buttons/2.4.2/js/dataTables.buttons.min.js"></script>
-    <script src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.html5.min.js"></script>
-    <script src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.colVis.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/pdfmake.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/vfs_fonts.js"></script>
-
-    <script>
-        $(document).ready(function() {
-
-            var table = $('#auditTable').DataTable({
-                ajax: '{{ route('audit.json') }}',
-                columns: [{
-                        data: null,
-                        title: "S/N",
-                        render: function(data, type, row, meta) {
-                            return type === 'export' ? meta.row + 1 : meta.row +
-                                1; // ensures S/N in export
-                        }
-                    },
-                    {
-                        data: 'user_name'
-                    },
-                    {
-                        data: 'action',
-                        render: function(data) {
-                            if (data === 'created')
-                                return '<span class="badge badge-created">Created</span>';
-                            if (data === 'updated')
-                                return '<span class="badge badge-updated">Updated</span>';
-                            if (data === 'deleted')
-                                return '<span class="badge badge-deleted">Deleted</span>';
-                            return data;
-                        }
-                    },
-                    {
-                        data: 'model'
-                    },
-                    {
-                        data: 'model_id'
-                    },
-                    {
-                        data: 'changes',
-                        render: function(data) {
-                            return '<pre class="json-box">' + JSON.stringify(data, null, 2) +
-                                '</pre>';
-                        }
-                    },
-                    {
-                        data: 'ip_address'
-                    },
-                    {
-                        data: 'device',
-                        render: function(data) {
-                            return data.length > 40 ? data.substr(0, 40) + '...' : data;
-                        }
-                    },
-                    {
-                        data: 'created_at'
-                    }
-                ],
-                order: [
-                    [8, 'desc']
-                ], // latest first
-                pageLength: 10,
-                dom: 'Bfrtip',
-                buttons: [{
-                        extend: 'excel',
-                        title: 'Audit Logs',
-                        exportOptions: {
-                            columns: ':visible'
-                        }
-                    },
-                    {
-                        extend: 'pdf',
-                        title: 'Audit Logs',
-                        orientation: 'landscape',
-                        pageSize: 'A4',
-                        exportOptions: {
-                            columns: ':visible'
-                        }
-                    },
-                    {
-                        extend: 'colvis',
-                        text: 'Toggle Columns'
-                    }
-                ],
-                deferRender: true
-            });
-
-            // Auto-refresh every 10s
-            setInterval(function() {
-                table.ajax.reload(null, false);
-            }, 10000);
-
-            // Filter by user (simple, case-insensitive)
-            $('#filterUser').on('change', function() {
-                var val = $(this).val();
-                table.column(1).search(val, false, true).draw(); // regex=false, smart=true
-            });
-
-            // Filter by date
-            $.fn.dataTable.ext.search.push(function(settings, data) {
-                var min = $('#filterFrom').val();
-                var max = $('#filterTo').val();
-                var date = new Date(data[8]);
-                if (min && date < new Date(min)) return false;
-                if (max && date > new Date(max)) return false;
-                return true;
-            });
-            $('#filterFrom,#filterTo').on('change', function() {
-                table.draw();
-            });
-
-            // Clear filters
-            $('#clearFilters').click(function() {
-                $('#filterUser').val('');
-                $('#filterFrom').val('');
-                $('#filterTo').val('');
-                table.search('').columns().search('').draw();
-            });
-
-        });
-    </script>
-@endsection
+        <x-admin.card :title="number_format($logs->total()).' '.\Illuminate\Support\Str::plural('entry', $logs->total())">
+            @if ($logs->isEmpty())
+                <x-admin.empty text="No activity matches these filters." />
+            @else
+                <div class="-mx-3 overflow-x-auto">
+                    <table class="tbl">
+                        <thead><tr><th>When</th><th>User</th><th>Action</th><th>Record</th><th>Details</th><th>IP</th></tr></thead>
+                        <tbody>
+                            @foreach ($logs as $log)
+                                @php
+                                    $changes = is_array($log->changes) ? $log->changes : [];
+                                    $isUpdate = isset($changes['new']);
+                                    $rows = $isUpdate ? $changes['new'] : ($changes['created_fields'] ?? $changes['deleted_fields'] ?? $changes);
+                                @endphp
+                                <tr class="align-top">
+                                    <td class="whitespace-nowrap text-brand-950/60">{{ $log->created_at->format('d M Y') }}<span class="block text-xs">{{ $log->created_at->format('h:i A') }}</span></td>
+                                    <td class="font-semibold">{{ $log->user_name }}</td>
+                                    <td><span class="badge {{ $badge[$log->action] ?? 'bg-brand-50 text-brand-700' }}">{{ ucfirst($log->action) }}</span></td>
+                                    <td class="whitespace-nowrap">{{ $log->model }} <span class="text-brand-950/40">#{{ $log->model_id }}</span></td>
+                                    <td class="min-w-[14rem]">
+                                        @if ($rows)
+                                            <details class="text-xs">
+                                                <summary class="cursor-pointer font-semibold text-brand-700">{{ count($rows) }} {{ \Illuminate\Support\Str::plural('field', count($rows)) }}</summary>
+                                                <dl class="mt-2 space-y-1">
+                                                    @foreach ($rows as $key => $value)
+                                                        @continue(in_array($key, ['created_at', 'updated_at', 'id'], true))
+                                                        <div class="break-words"><dt class="inline font-semibold">{{ $key }}:</dt>
+                                                            <dd class="inline text-brand-950/70">
+                                                                @if ($isUpdate)<span class="text-cross-600 line-through">{{ \Illuminate\Support\Str::limit($flat($changes['old'][$key] ?? ''), 60) }}</span> &rarr; @endif{{ \Illuminate\Support\Str::limit($flat($value), 90) }}
+                                                            </dd>
+                                                        </div>
+                                                    @endforeach
+                                                </dl>
+                                            </details>
+                                        @else
+                                            <span class="text-brand-950/30">&ndash;</span>
+                                        @endif
+                                    </td>
+                                    <td class="whitespace-nowrap text-xs text-brand-950/60" title="{{ $log->device }}">{{ $log->ip_address }}</td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+                {{ $logs->links('vendor.pagination.site') }}
+            @endif
+        </x-admin.card>
+    </div>
+</x-app-layout>

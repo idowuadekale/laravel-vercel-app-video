@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Setting;
 use App\Models\User;
 use App\Services\AuditService;
 use Illuminate\Http\Request;
@@ -25,7 +26,7 @@ class SuperAdminController extends Controller
     // Show form to create a new admin
     public function create()
     {
-        $this->authorizeSuper();
+        $this->authorizeDeveloper();
 
         return view('superadmin.create');
     }
@@ -33,7 +34,7 @@ class SuperAdminController extends Controller
     // Store a new admin
     public function store(Request $request)
     {
-        $this->authorizeSuper();
+        $this->authorizeDeveloper();
 
         $request->validate([
             'name' => 'required|string|max:100',
@@ -59,11 +60,11 @@ class SuperAdminController extends Controller
     // Delete an admin
     public function destroy($id)
     {
-        $this->authorizeSuper();
+        $this->authorizeDeveloper();
 
         $admin = User::findOrFail($id);
 
-        if ($admin->role === 'super' || $admin->role === 'developer') {
+        if ($admin->role !== 'admin' || $admin->id === auth()->id()) {
             return back()->with('error', 'Cannot delete this user.');
         }
 
@@ -155,8 +156,11 @@ class SuperAdminController extends Controller
 
         $admins = User::where('role', 'admin')->get();
         $supers = User::where('role', 'super')->get();
+        $landing = (object) [
+            'map' => Setting::value('map'),
+        ];
 
-        return view('superadmin.developer-dashboard', compact('admins', 'supers'));
+        return view('superadmin.developer-dashboard', compact('admins', 'supers', 'landing'));
     }
 
     /** ============================

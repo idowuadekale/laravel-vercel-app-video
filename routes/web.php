@@ -13,11 +13,17 @@ use App\Http\Controllers\OthersController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProgramController;
 use App\Http\Controllers\SecretaryController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\SubscriberController;
+use App\Http\Controllers\DeveloperController;
+use App\Http\Controllers\HealthController;
+use App\Http\Controllers\CronController;
+use App\Http\Controllers\AttendanceController;
+use App\Http\Controllers\CheckInController;
+use App\Http\Controllers\UnsplashController;
 use App\Http\Controllers\SiteContentController;
 use App\Http\Controllers\SuperAdminController;
 use App\Http\Controllers\TemplateController;
-use App\Mail\LasuMail;
-use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -31,49 +37,49 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
-Route::get('/', function () {
-    return view('welcome');
-});
-
-Route::get('/dashboard', function () {
-    return view('dashboard');
-})->middleware(['auth', 'verified'])->name('dashboard');
+Route::get('/dashboard', [DashboardController::class, 'index'])->middleware('auth')->name('dashboard');
 
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name(name: 'profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name(name: 'profile.update');
-    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 
-// Mail
-Route::get('/testroute', function () {
-    $name = 'LASU CNS CHAPTER';
-    // The mail sending is done using the Mail facade
-    Mail::to('idowu.s.adekale@gmail.com')->send(new LasuMail($name));
-});
-
-// Super Admin routes
+// Super admin (graduate forum supervisors): view only. Audit trail + the list of admins.
 Route::middleware(['auth', 'role:super'])->prefix('superadmin')->group(function () {
-    // Audit Trails Routes
     Route::get('/audit', [AuditTrailController::class, 'index'])->name('audit.index');
-    Route::get('/audit/json', [AuditTrailController::class, 'ajaxLogs'])->name('audit.json');
+    Route::get('/audit/export', [AuditTrailController::class, 'export'])->name('audit.export');
     Route::get('/', [SuperAdminController::class, 'index'])->name('superadmin.index');
-    Route::get('/create', [SuperAdminController::class, 'create'])->name('superadmin.create');
-    Route::post('/store', [SuperAdminController::class, 'store'])->name('superadmin.store');
-    Route::delete('/delete/{id}', [SuperAdminController::class, 'destroy'])->name('superadmin.destroy');
 });
 
-// Developer-only routes (create super admins + dashboard + delete super admins)
-Route::middleware(['auth'])->prefix('developer')->group(function () {
-    // Developer Dashboard
+// Developer only: accounts, protected settings and the deletions nobody else may do.
+Route::middleware(['auth', 'role:developer'])->prefix('developer')->group(function () {
     Route::get('/dashboard', [SuperAdminController::class, 'developerDashboard'])->name('developer.dashboard');
 
-    // Create Super Admin
+    // accounts
+    Route::get('/create-admin', [SuperAdminController::class, 'create'])->name('superadmin.create');
+    Route::post('/store-admin', [SuperAdminController::class, 'store'])->name('superadmin.store');
+    Route::delete('/delete-admin/{id}', [SuperAdminController::class, 'destroy'])->name('superadmin.destroy');
     Route::get('/createSuper', [SuperAdminController::class, 'createSuper'])->name('developer.createSuper');
     Route::post('/storeSuper', [SuperAdminController::class, 'storeSuper'])->name('developer.storeSuper');
-
-    // Delete Super Admin
     Route::delete('/super-delete/{id}', [SuperAdminController::class, 'destroySuper'])->name('developer.destroy-super');
+    Route::get('/accounts/{user}/edit', [DeveloperController::class, 'editAccount'])->name('developer.accounts.edit');
+    Route::put('/accounts/{user}', [DeveloperController::class, 'updateAccount'])->name('developer.accounts.update');
+
+    // health, errors, backups
+    Route::get('/health', [HealthController::class, 'index'])->name('developer.health');
+    Route::post('/health/test-mail', [HealthController::class, 'testMail'])->name('developer.health.mail');
+    Route::post('/health/archive', [HealthController::class, 'archive'])->name('developer.health.archive');
+    Route::post('/health/snapshot', [HealthController::class, 'snapshot'])->name('developer.health.snapshot');
+    Route::post('/health/errors/{error}/resolve', [HealthController::class, 'resolve'])->name('developer.health.resolve');
+    Route::delete('/health/errors/resolved', [HealthController::class, 'clearResolved'])->name('developer.health.clear');
+
+    // protected settings
+    Route::put('/settings', [DeveloperController::class, 'updateSettings'])->name('developer.settings.update');
+
+    // deletions reserved for the developer
+    Route::delete('/subscribers/{subscriber}', [SubscriberController::class, 'destroy'])->name('subscribers.destroy');
+    Route::delete('/attendance/record/{attendance}', [AttendanceController::class, 'destroy'])->name('attendance.destroy');
+
 });
 
 Route::middleware(['auth', 'role:admin'])->group(function () {
@@ -118,6 +124,15 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/createTemp', [TemplateController::class, 'create'])->name('templates.create');
     Route::get('/Newsletter', [TemplateController::class, 'index'])->name('templates.index');
     Route::post('/templates/{template}/send', [TemplateController::class, 'send'])->name('templates.send');
+    Route::post('/templates/{template}/retry-failed', [TemplateController::class, 'retryFailed'])->name('templates.retry');
+    Route::get('/attendance', [AttendanceController::class, 'index'])->name('attendance.index');
+    Route::get('/attendance/{program}', [AttendanceController::class, 'show'])->name('attendance.show');
+    Route::post('/attendance/{program}/toggle', [AttendanceController::class, 'toggle'])->name('attendance.toggle');
+    Route::post('/attendance/{program}/checkout-all', [AttendanceController::class, 'checkoutAll'])->name('attendance.checkoutAll');
+    Route::post('/attendance/{program}/manual', [AttendanceController::class, 'manual'])->name('attendance.manual');
+    Route::get('/attendance/{program}/export', [AttendanceController::class, 'export'])->name('attendance.export');
+    Route::get('/subscribers', [SubscriberController::class, 'index'])->name('subscribers.index');
+    Route::get('/subscribers/export', [SubscriberController::class, 'export'])->name('subscribers.export');
     // Program Operations
     Route::get('/create-program', [ProgramController::class, 'createPro'])->name('programs.create');
     Route::post('/create-programPost', [ProgramController::class, 'addEntry'])->name('programs.addEntry');
@@ -141,6 +156,7 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::post('/admin-year', [AdministrationYearController::class, 'storeOrUpdate'])->name('admin-year.storeOrUpdate');
     // SiteContent Operations
     Route::prefix('admin')->group(function () {
+        Route::get('/unsplash', [UnsplashController::class, 'search'])->name('admin.unsplash');
         Route::get('social/edit', [SiteContentController::class, 'editSocial'])->name('social.edit');
         Route::post('social/update', [SiteContentController::class, 'updateSocial'])->name('social.update');
         Route::get('landing/edit', [SiteContentController::class, 'editLanding'])->name('landing.edit');
@@ -168,10 +184,10 @@ Route::get('/', [OthersController::class, 'welcome'])->name('welcome');
 Route::get('/aboutus', [OthersController::class, 'aboutus'])->name('aboutus');
 // Contact
 Route::get('/contact', [OthersController::class, 'contactus'])->name('contact');
-Route::post('/contact/send', [OthersController::class, 'sendContact'])->name('contact.send');
+Route::post('/contact/send', [OthersController::class, 'sendContact'])->middleware('throttle:5,1')->name('contact.send');
 // Subscribe
-Route::post('/subscribe', [OthersController::class, 'subscribe'])->name('subscribe');
-Route::get('/unsubscribe/{email}', [OthersController::class, 'unsubscribe'])->name('unsubscribe');
+Route::post('/subscribe', [OthersController::class, 'subscribe'])->middleware('throttle:6,1')->name('subscribe');
+Route::get('/unsubscribe/{email}', [OthersController::class, 'unsubscribe'])->middleware('signed')->name('unsubscribe');
 // Executive
 Route::get('/executives', [ExecutiveController::class, 'index'])->name('executives.index');
 // Gallery
@@ -183,5 +199,13 @@ Route::get('/program/{program}', [ProgramController::class, 'showPro'])->name('p
 Route::get('/announcements', [AnnouncementController::class, 'index'])->name('announcements.index');
 Route::get('announcements/{announcement}/show', [AnnouncementController::class, 'show'])->name('announcements.show');
 Route::get('/leaders', [LeaderController::class, 'index'])->name('leaders.index');
+Route::get('/birthdays', [BirthdayController::class, 'index'])->name('birthdays.index');
+Route::get('/checkin/{token}', [CheckInController::class, 'show'])->name('checkin.show');
+Route::post('/checkin/{token}', [CheckInController::class, 'in'])->middleware('throttle:60,1')->name('checkin.in');
+Route::post('/checkin/{token}/out', [CheckInController::class, 'out'])->middleware('throttle:60,1')->name('checkin.out');
+// Scheduled jobs (Vercel Cron). Protected by the CRON_SECRET bearer token.
+Route::get('/cron/daily', [CronController::class, 'daily'])->name('cron.daily');
+Route::get('/cron/monthly', [CronController::class, 'monthly'])->name('cron.monthly');
+Route::get('/sitemap.xml', [\App\Http\Controllers\SitemapController::class, 'index'])->name('sitemap');
 
 require __DIR__.'/auth.php';

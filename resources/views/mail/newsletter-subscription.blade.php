@@ -197,7 +197,7 @@
                                     Visit Our Website
                                 </a>
                                 &nbsp;&nbsp;|&nbsp;&nbsp;
-                                <a href="{{ route('unsubscribe', ['email' => $email]) }}"
+                                <a href="{{ \Illuminate\Support\Facades\URL::signedRoute('unsubscribe', ['email' => $email]) }}"
                                     style="color:#9ca3af; text-decoration:none;">
                                     Unsubscribe
                                 </a>

@@ -1,0 +1,78 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+    html { -webkit-text-size-adjust: 100%; }
+    body { @apply bg-paper font-sans text-brand-950 antialiased; }
+    h1, h2, h3, h4 { font-family: theme('fontFamily.display'); }
+    ::selection { @apply bg-gold-300 text-brand-950; }
+    [x-cloak] { display: none !important; }
+}
+
+@layer components {
+    .container-x { @apply mx-auto w-full max-w-7xl px-5 sm:px-8; }
+
+    .btn { @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold transition duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-400 focus-visible:ring-offset-2; }
+    .btn-gold { @apply bg-gold-400 text-brand-950 shadow-lg shadow-gold-500/25 hover:-translate-y-0.5 hover:bg-gold-300; }
+    .btn-ghost { @apply border border-white/30 bg-white/5 text-white backdrop-blur hover:bg-white/15; }
+    .btn-dark { @apply bg-brand-900 text-white hover:-translate-y-0.5 hover:bg-brand-800; }
+    .btn-outline { @apply border border-brand-900/20 text-brand-900 hover:border-brand-900 hover:bg-brand-900 hover:text-white; }
+
+    .eyebrow { @apply inline-flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.22em] text-cross-600; }
+    .eyebrow::before { content: ''; @apply h-px w-8 bg-current; }
+    .eyebrow-light { @apply text-gold-300; }
+    .section-title { @apply font-display text-3xl font-semibold leading-[1.1] tracking-tight sm:text-4xl lg:text-5xl; }
+    .section-lead { @apply mt-4 max-w-2xl text-base leading-relaxed opacity-75 sm:text-lg; }
+
+    .glass { @apply border border-white/15 bg-white/10 backdrop-blur-xl; }
+
+
+    /* ---------- admin ---------- */
+    .field-label { @apply mb-1.5 block text-sm font-semibold text-brand-900; }
+    .field-input { @apply block w-full rounded-xl border border-brand-900/15 bg-white px-4 py-3 text-sm text-brand-950 shadow-sm placeholder:text-brand-950/35 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/25; }
+    .field-input[readonly] { @apply cursor-not-allowed bg-brand-50 text-brand-950/60; }
+    .field-error { @apply mt-1.5 text-sm text-cross-600; }
+    .card { @apply rounded-2xl bg-white p-5 shadow-sm ring-1 ring-brand-900/5 sm:p-7; }
+    .tbl { @apply w-full text-left text-sm; }
+    .tbl th { @apply whitespace-nowrap border-b border-brand-900/10 px-3 py-3 text-xs font-semibold uppercase tracking-wider text-brand-950/50; }
+    .tbl td { @apply border-b border-brand-900/5 px-3 py-3 align-middle; }
+    .tbl tr:last-child td { @apply border-b-0; }
+    .tbl tbody tr:hover { @apply bg-brand-50/60; }
+    .badge { @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold; }
+    .btn-sm { @apply !px-4 !py-2 text-xs; }
+    .btn-danger { @apply bg-cross-600 text-white hover:bg-cross-700; }
+
+
+    /* card carousel */
+    .snap-card { flex: 0 0 86%; }
+    @media (min-width: 640px) { .snap-card { flex-basis: calc((100% - 1.5rem) / 2); } }
+    @media (min-width: 1024px) { .snap-card { flex-basis: calc((100% - 3rem) / 3); } }
+    .no-scrollbar { scrollbar-width: none; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+
+    /* click-to-zoom images (see common.js) */
+    main img { cursor: zoom-in; }
+    main a img, main button img, main [data-nozoom] img, main img[data-nozoom] { cursor: inherit; }
+
+    /* the save/cancel row of every form stays visible, so it can never be covered or scrolled out of reach */
+    .form-actions { @apply sticky bottom-0 z-10 -mx-5 mt-2 border-t border-brand-900/10 bg-white/95 px-5 py-3 backdrop-blur sm:-mx-7 sm:px-7; }
+
+    /* admin-written (Quill) HTML */
+    .rich { @apply text-[0.95rem] leading-relaxed; }
+    .rich p { @apply mb-3; }
+    .rich ul { @apply mb-3 list-disc pl-5; }
+    .rich ol { @apply mb-3 list-decimal pl-5; }
+    .rich a { @apply font-medium underline underline-offset-2; }
+    .rich strong { @apply font-semibold; }
+
+    /* scroll reveal (only when JS is running) */
+    .js .reveal { opacity: 0; transform: translateY(20px); transition: opacity .8s ease, transform .8s cubic-bezier(.2, .7, .2, 1); }
+    .js .reveal.is-visible { opacity: 1; transform: none; }
+    .js .reveal[data-delay='1'] { transition-delay: .08s; }
+    .js .reveal[data-delay='2'] { transition-delay: .16s; }
+    .js .reveal[data-delay='3'] { transition-delay: .24s; }
+    @media (prefers-reduced-motion: reduce) {
+        .js .reveal { opacity: 1; transform: none; transition: none; }
+    }
+}

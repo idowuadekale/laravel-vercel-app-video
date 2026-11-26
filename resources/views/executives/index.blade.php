@@ -1,244 +1,52 @@
-@extends('layouts.default')
-@section('title', 'Current Executives - Lasu C&S Chapter')
-@section('TopSectionName', 'Ojo - Epe - Ikeja Executives')
-@section('style')
-    <style>
-        .search-container {
-            margin-bottom: 30px;
-        }
+@extends('layouts.site')
+@section('title', 'Chapter Executives | LASU C&S Chapter')
+@section('description', 'Meet the executives and secretaries leading the LASU Cherubim & Seraphim campus fellowship.')
+@section('solid-header', '1')
 
-        .search-form {
-            display: flex;
-            max-width: 500px;
-            margin: 0 auto 30px;
-            position: relative;
-        }
-
-        .search-input {
-            flex: 1;
-            padding: 10px 15px;
-            border: 1px solid #ddd;
-            border-radius: 4px;
-            font-size: 16px;
-            padding-right: 40px;
-        }
-
-        .clear-btn {
-            position: absolute;
-            right: 10px;
-            top: 50%;
-            transform: translateY(-50%);
-            background: none;
-            border: none;
-            color: #999;
-            cursor: pointer;
-            display: none;
-            font-size: 30px;
-        }
-
-        .clear-btn:hover {
-            color: #666;
-        }
-
-        .no-results {
-            text-align: center;
-            padding: 20px;
-            font-size: 18px;
-            color: #666;
-        }
-    </style>
-@endsection
 @section('content')
+    @php
+        $year = ($AdmYear?->year1 && $AdmYear?->year2) ? $AdmYear->year1.' – '.$AdmYear->year2 : null;
+        $groups = [
+            ['Executives', $executives, 'No executives have been added yet.'],
+            ['Chapter secretaries', $secretaries, 'No secretaries have been added yet.'],
+        ];
+    @endphp
+    @include('includes.site.page-header', ['title' => 'Chapter executives', 'eyebrow' => $year ? 'Administration '.$year : 'Leadership', 'lead' => 'The team serving the fellowship this administration.'])
 
-    <!--================ Top section Area =================-->
-    @include('includes.topsection')
-
-    <section class="team-area pt-100 pb-100">
-        <div class="container">
-
-            <!-- Search Form -->
-            <form id="searchForm" class="search-form">
-                <input type="text" id="searchInput" class="search-input" placeholder="Search executives..."
-                    autocomplete="off">
-                <button type="button" id="clearButton" class="clear-btn">×</button>
-            </form>
-
-            <!-- Executives Section -->
-            <div class="row">
-                <div class="col-12">
-                    <span class="badge badge-dark text-uppercase mb-2 p-3">
-                        Ojo Current
-                        @if ($AdmYear?->year1)
-                            {{ $AdmYear?->year1 ?: '----' }}
-                        @endif
-                        /
-                        @if ($AdmYear?->year2)
-                            {{ $AdmYear?->year2 ?: '----' }}
-                        @endif
-                        Executives
-                    </span>
-                    <hr>
-                </div>
+    <section class="py-20 lg:py-24" x-data="{ q: '', match(t) { return t.includes(this.q.trim().toLowerCase()) } }">
+        <div class="container-x">
+            <div class="relative mx-auto max-w-md">
+                <label for="leader-search" class="sr-only">Search by name or position</label>
+                <input id="leader-search" type="search" x-model="q" placeholder="Search by name or position"
+                    class="w-full rounded-full border border-brand-900/15 bg-white px-6 py-3.5 text-base placeholder:text-brand-950/40 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/30">
             </div>
 
-            @if ($executives->isEmpty())
-                <div class="no-results">
-                    No Ojo executives record found existing...
-                </div>
-            @else
-                <!-- Executives List -->
-                <div class="row" id="executivesContainer">
-                    @foreach ($executives as $executive)
-                        <div class="col-lg-3 col-md-6 col-sm-6">
-                            <div class="single-team mb-30">
-                                <div class="team-img">
-                                    @if ($executive->image)
-                                        <a href="{{ $executive->image }}" href="javascript:void(0)" class="img-pop-up">
-                                            <div class="single-gallery-image"
-                                                style="background-image: url('{{ $executive->image }}');">
-                                            </div>
-                                        </a>
-                                    @else
-                                        <div class="single-gallery-image"
-                                            style="background: url('{{ asset('assets/img/gallery/no-image.jpg') }}');">
-                                        </div>
-                                    @endif
-                                    @if ($executive->instagram)
-                                        <ul class="team-social">
-                                            <li>
-                                                <a href="{{ $executive->instagram }}" target="_blank"
-                                                    title="View social handle">
-                                                    <i class="fa-solid fa-user-tie"></i>
-                                                </a>
-                                            </li>
-                                        </ul>
+            @foreach ($groups as [$heading, $people, $empty])
+                <h2 class="mt-16 flex items-center gap-4 font-display text-2xl font-semibold sm:text-3xl">{{ $heading }}<span class="h-px flex-1 bg-brand-900/10"></span></h2>
+                @if ($people->isEmpty())
+                    <p class="mt-6 rounded-3xl bg-white p-8 text-center text-brand-950/60 ring-1 ring-brand-900/5">{{ $empty }}</p>
+                @else
+                    <div class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                        @foreach ($people as $person)
+                            <article x-show="match(@js(strtolower($person->name.' '.$person->position)))" class="group relative overflow-hidden rounded-3xl bg-brand-900">
+                                @if ($person->image)
+                                    <img src="{{ cloud_img($person->image, 700) }}" alt="{{ $person->name }}" loading="lazy" decoding="async" class="aspect-[4/5] w-full object-cover transition duration-700 group-hover:scale-105">
+                                @else
+                                    <div class="grid aspect-[4/5] w-full place-items-center bg-gradient-to-br from-brand-700 to-brand-900 font-display text-7xl font-semibold text-white/30">{{ mb_substr($person->name, 0, 1) }}</div>
+                                @endif
+                                <div class="absolute inset-0 bg-gradient-to-t from-brand-950/90 via-brand-950/20 to-transparent"></div>
+                                <div class="absolute inset-x-0 bottom-0 p-5 text-white">
+                                    <h3 class="text-xl font-semibold leading-tight">{{ $person->name }}</h3>
+                                    <p class="mt-1 text-sm capitalize text-white/75">{{ $person->position }}</p>
+                                    @if ($person->instagram)
+                                        <a href="{{ $person->instagram }}" target="_blank" rel="noopener" class="mt-3 inline-grid h-9 w-9 place-items-center rounded-full bg-white/15 backdrop-blur hover:bg-gold-400 hover:text-brand-950" aria-label="{{ $person->name }} on Instagram"><x-icon name="instagram" class="h-4 w-4" /></a>
                                     @endif
                                 </div>
-                                <div class="team-caption team-caption2">
-                                    <h3><a href="{{ $executive->image }}" class="img-pop-up">{{ $executive->name }}</a></h3>
-                                    <p class="capitalize">{{ $executive->position }}</p>
-                                </div>
-                            </div>
-                        </div>
-                    @endforeach
-
-                    <div class="container">
-                        <nav class="blog-pagination justify-content-center d-flexo mt-4">
-                            {{ $executives->links('pagination::bootstrap-5') }}
-                        </nav>
+                            </article>
+                        @endforeach
                     </div>
-
-                </div>
-            @endif
-
-            <!-- Secretaries List -->
-            <div class="row">
-                <div class="col-12">
-                    <span class="badge badge-dark text-uppercase mb-2 p-3">
-                        Epe - Ikeja Current
-                        @if ($AdmYear?->year1)
-                            {{ $AdmYear?->year1 ?: '----' }}
-                        @endif
-                        /
-                        @if ($AdmYear?->year2)
-                            {{ $AdmYear?->year2 ?: '----' }}
-                        @endif
-                        Executives
-                    </span>
-                    <hr>
-                </div>
-            </div>
-            @if ($secretaries->isEmpty())
-                <div class="no-results">
-                    No Epe / Ikeja executives record found existing...
-                </div>
-            @else
-                <!-- Secretaries Section -->
-                <div class="row" id="secretariesContainer">
-                    @foreach ($secretaries as $secretary)
-                        <div class="col-lg-3 col-md-6 col-sm-6">
-                            <div class="single-team mb-30">
-                                <div class="team-img">
-                                    @if ($secretary->image)
-                                        <a href="{{ $secretary->image }}" href="javascript:void(0)" class="img-pop-up">
-                                            <div class="single-gallery-image"
-                                                style="background-image: url('{{ $secretary->image }}');">
-                                            </div>
-                                        </a>
-                                    @else
-                                        <div class="single-gallery-image"
-                                            style="background: url('{{ asset('assets/img/gallery/no-image.jpg') }}');">
-                                        </div>
-                                    @endif
-                                    @if ($secretary->instagram)
-                                        <ul class="team-social">
-                                            <li>
-                                                <a target="_blank" href="{{ $secretary->instagram }}"
-                                                    title="View social handle">
-                                                    <i class="fa-solid fa-user-tie"></i>
-                                                </a>
-                                            </li>
-                                        </ul>
-                                    @endif
-                                </div>
-                                <div class="team-caption team-caption2">
-                                    <h3><a href="{{ $secretary->image }}" class="img-pop-up">{{ $secretary->name }}</a>
-                                    </h3>
-                                    <p>{{ $secretary->position }}</p>
-                                </div>
-                            </div>
-                        </div>
-                    @endforeach
-
-                    <div class="container">
-                        <nav class="blog-pagination justify-content-center d-flexo mt-4">
-                            {{ $secretaries->links('pagination::bootstrap-5') }}
-                        </nav>
-                    </div>
-
-                </div>
-            @endif
-
-            <!--================ Pagination Area =================-->
-            @include('includes.pagination')
-
+                @endif
+            @endforeach
         </div>
     </section>
-
-@endsection
-@section('script')
-    <script>
-        const searchInput = document.getElementById('searchInput');
-        const clearButton = document.getElementById('clearButton');
-
-        searchInput.addEventListener('input', function() {
-            const query = this.value.toLowerCase();
-
-            // Show/hide clear button
-            clearButton.style.display = query ? 'block' : 'none';
-
-            // Filter executives
-            document.querySelectorAll('#executivesContainer .col-lg-3').forEach(function(card) {
-                const name = card.querySelector('h3').textContent.toLowerCase();
-                const position = card.querySelector('p').textContent.toLowerCase(); // ← add
-                card.style.display = (name.includes(query) || position.includes(query)) ? '' : 'none';
-            });
-
-            // Filter secretaries
-            document.querySelectorAll('#secretariesContainer .col-lg-3').forEach(function(card) {
-                const name = card.querySelector('h3').textContent.toLowerCase();
-                const position = card.querySelector('p').textContent.toLowerCase(); // ← add
-                card.style.display = (name.includes(query) || position.includes(query)) ? '' : 'none';
-            });
-        });
-
-        clearButton.addEventListener('click', function() {
-            searchInput.value = '';
-            clearButton.style.display = 'none';
-
-            // Show all cards again
-            document.querySelectorAll('#executivesContainer .col-lg-3, #secretariesContainer .col-lg-3')
-                .forEach(card => card.style.display = '');
-        });
-    </script>
 @endsection

@@ -139,7 +139,7 @@
                                 {{ config('app.mail') }}.
                             </p>
                             <p style="margin: 0;">
-                                <a href="{{ route('unsubscribe', ['email' => $email]) }}"
+                                <a href="{{ \Illuminate\Support\Facades\URL::signedRoute('unsubscribe', ['email' => $email]) }}"
                                     style="color: #4f46e5; text-decoration: none;">
                                     Unsubscribe
                                 </a>

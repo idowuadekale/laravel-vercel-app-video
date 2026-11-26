@@ -6,6 +6,8 @@ use App\Mail\ContactMail;
 use App\Mail\NewsletterSubscription;
 use App\Models\Activity;
 use App\Models\AdministrationYear;
+use App\Models\Announcement;
+use App\Models\Birthday;
 use App\Models\Executive;
 use App\Models\Faq;
 use App\Models\HeroImage;
@@ -29,11 +31,11 @@ class OthersController extends Controller
         // Fetch President (just one)
         $president = Executive::where('position', 'President')->first();
 
-        // Fetch upcoming programs only, sorted by soonest first, limit 5
+        // Fetch upcoming programs only, sorted by soonest first, limit 6 (shown in a carousel)
         $programs = Program::whereDate('date', '>=', now()->toDateString())
                             ->orderBy('date', 'asc')
                             ->orderBy('time', 'asc')
-                            ->limit(5)
+                            ->limit(6)
                             ->get();
         $nextProgram = Program::whereDate('date', '>=', now()->toDateString())
         ->orderBy('date', 'asc')
@@ -83,7 +85,9 @@ class OthersController extends Controller
                               ->orderBy('time1', 'asc')       // sort by start time
                               ->orderBy('created_at', 'desc') // newest if same time
                               ->get();
-        $galleryImages = Image::all();
+        $galleryImages = Image::latest()->take(8)->get();
+        $announcements = Announcement::latest()->take(3)->get();
+        $birthdays = Birthday::whereMonth('dob', now('Africa/Lagos')->month)->orderByRaw('DAY(dob)')->take(8)->get();
         $faqs = Faq::orderBy('title', 'asc')->get();
 
         return view('welcome', compact(
@@ -97,7 +101,9 @@ class OthersController extends Controller
             'teams',
             'galleryImages',
             'faqs',
-            'activities'
+            'activities',
+            'announcements',
+            'birthdays'
         ));
     }
 
@@ -128,8 +134,8 @@ class OthersController extends Controller
         $landing = LandingPage::first();
 
         // Receiver logic
-        $receiver = $landing && !empty($landing->mail)
-            ? $landing->mail
+        $receiver = $landing && !empty($landing->email)
+            ? $landing->email
             : config('app.mail');
 
         Mail::to($receiver)->send(new ContactMail($data));

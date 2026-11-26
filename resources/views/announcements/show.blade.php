@@ -1,59 +1,30 @@
-@extends('layouts.default')
-@section('title', 'Announcements - Lasu C&S Chapter')
-@section('TopSectionName', ' 📢' . $announcement->title)
-@section('style')
-    <style>
+@extends('layouts.site')
+@php $plain = trim(preg_replace('/\s+/', ' ', strip_tags(html_entity_decode((string) $announcement->body)))); @endphp
+@section('title', $announcement->title.' | LASU C&S Chapter')
+@section('description', \Illuminate\Support\Str::limit($plain, 155))
+@section('solid-header', '1')
+@if ($announcement->image_url)
+    @section('og_image', og_img($announcement->image_url))
+@endif
 
-    </style>
-@endsection
 @section('content')
+    @include('includes.site.page-header', ['title' => $announcement->title, 'eyebrow' => $announcement->tag ?: 'General'])
 
-    <!--================ Top section Area =================-->
-    @include('includes.topsection')
+    <section class="py-16 lg:py-20">
+        <div class="container-x max-w-4xl">
+            <img src="{{ $announcement->image_url ? cloud_img($announcement->image_url, 1400) : cld('blog/announcement', 1400) }}" alt="" decoding="async" class="w-full rounded-3xl object-cover shadow-xl shadow-brand-900/10">
 
-    <section id="announcements" class="announcements section">
-        <div class="container" data-aos="fade-up" data-aos-delay="100">
-            <div class="row mt-5 campus-visit">
-                <div class="col-lg-6" data-aos="fade-right" data-aos-delay="100">
-                    <div class="visit-image">
-                        @if ($announcement->image_url)
-                            <img src="{{ $announcement->image_url }}" class="img-fluid" alt="Announcement Image"
-                                loading="lazy">
-                        @else
-                            <img src="{{ asset('assets/img/blog/announcement.jpg') }}" alt="No Image" class="img-fluid"
-                                loading="lazy">
-                        @endif
-                        <div class="image-caption">
-
-                        </div>
-                        <div class="image-caption">
-                            <i class="fa fa-clock"></i> <strong>Published:</strong>
-                            {{ $announcement->created_at->diffForHumans() }}
-                        </div>
-                    </div>
-                </div>
-                <div class="col-lg-6" data-aos="fade-left" data-aos-delay="200">
-                    <div class="visit-content border">
-                        <h3 class="uppercase pt-4">{{ $announcement->title }}</h3>
-                        <hr class="p-0 m-0">
-                        <div class="show-body">
-                            {!! $announcement->body !!}
-                        </div>
-                        <ul class="d-flex visit-options">
-                            <li class="m-2"><i class="far fa-calendar-plus"></i> <strong>Date:</strong>
-                                {{ \Carbon\Carbon::parse($announcement->date)->format('l, F jS Y.') }} </li>
-                            <li class="m-2"><i class="fa fa-bullhorn"></i> <strong>Tag:</strong>
-                                {{ $announcement->tag ?? 'General' }} </li>
-                        </ul>
-                        <a href="{{ route('announcements.index') }}" class="btn btn-secondary mt-3">Back</a>
-                    </div>
-                </div>
+            <div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-brand-950/55">
+                <span class="inline-flex items-center gap-2"><x-icon name="calendar" class="h-4 w-4" /> {{ $announcement->created_at->format('l, F jS Y') }}</span>
+                <span>{{ $announcement->created_at->diffForHumans() }}</span>
             </div>
 
+            <div class="rich mt-6 text-base text-brand-950/80 sm:text-lg">{!! $announcement->body !!}</div>
+
+            <div class="mt-12 flex flex-wrap gap-3 border-t border-brand-900/10 pt-8">
+                <a href="{{ route('announcements.index') }}" class="btn btn-outline"><x-icon name="arrow-left" class="h-4 w-4" /> All announcements</a>
+                <x-share kind="button" :title="$announcement->title" :text="\Illuminate\Support\Str::limit($plain, 150)" :url="route('announcements.show', $announcement)" />
+            </div>
         </div>
     </section>
-
-@endsection
-@section('script')
-    <script></script>
 @endsection

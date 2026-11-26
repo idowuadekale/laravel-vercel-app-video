@@ -1,164 +1,42 @@
-@extends('layouts.default')
-@section('title', 'Home Image - Lasu C&S Chapter')
-@section('TopSectionName', 'Manage Home Images')
-@section('style')
-    <style>
-    </style>
-@endsection
-@section('content')
+@php $full = $heros->count() >= $maxHero; @endphp
+<x-app-layout>
+    <x-slot name="header">Home banner images</x-slot>
 
-    <!--================ Top section Area =================-->
-    @include('includes.topsection')
-
-    <section class="button-area">
-        <div class="container box_1170 border-top-generic">
-            <div class="row">
-                <div class="col-12">
-                    <h2 class="contact-title">
-                        Add Home Image
-                    </h2>
-                    <hr>
-
-                    <div class="float-right">
-                        @if (session()->has('success'))
-                            <div class="alert alert-success alert-dismissible fade show" id="success-alert">
-                                {{ session()->get('success') }}
-                            </div>
-                        @endif
-                        <script>
-                            // Auto-dismiss after 4 seconds
-                            setTimeout(function() {
-                                let alert = document.getElementById('success-alert');
-                                if (alert) {
-                                    alert.classList.remove('show');
-                                    alert.classList.add('fade');
-                                    setTimeout(() => alert.remove(), 900); // Optional: remove element after fade
-                                }
-                            }, 8000); //8seconds
-                        </script>
-                    </div>
-                    <div class="mx-auto text-center shadow-sm mb-3">
-                        @if ($errors->any())
-                            <ul class="d-md-inline-flex">
-                                @foreach ($errors->all() as $error)
-                                    <li class="text-danger m-2">{{ $error }}</li>
-                                @endforeach
-                            </ul>
-                        @endif
-                    </div>
+    <div class="grid gap-8">
+        <x-admin.card title="Add a banner image" :subtitle="'The home banner shows '.($maxHero + 1).' images in total: 1 fixed image plus up to '.$maxHero.' that you add.'" :meta="$heroAuth ?? null">
+            @if ($full)
+                <div class="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-gold-300/25 p-5">
+                    <p class="text-sm font-medium text-brand-950/80">Maximum reached ({{ $maxHero + 1 }} of {{ $maxHero + 1 }} images). Delete one below to add a new one.</p>
+                    <button type="button" disabled class="btn bg-brand-900/10 text-brand-950/40 cursor-not-allowed">Maximum reached</button>
                 </div>
+            @else
+                <form action="{{ route('hero.store') }}" method="POST" enctype="multipart/form-data" class="grid gap-5">
+                    @csrf
+                    <x-admin.image name="image" label="Banner photo" :required="true" hint="Wide, bright photos look best. {{ $maxHero - $heros->count() }} more can be added." />
+                    <div class="form-actions flex justify-end"><x-admin.submit>Add image</x-admin.submit></div>
+                </form>
+            @endif
+        </x-admin.card>
 
-                <div class="col-md-12">
-                    <form class="form-contact contact_form" action="{{ route('hero.store') }}" enctype="multipart/form-data"
-                        method="POST" autocomplete="off">
-                        @csrf
-
-                        <div class="row">
-                            <div class="col-sm-12">
-                                <div class="my-2">
-                                    <img src="" id="previewUploadImg" class="rounded border" style="display: none;"
-                                        width="150" height="150" alt="Group Image">
-                                    <!-- Clear icon -->
-                                    <span id="clearPreview" class="text-danger" style="display: none; cursor:pointer;"
-                                        title="Remove Upload">
-                                        <small><i class="fa fa-times"></i> Remove</small>
-                                    </span>
-                                </div>
-                                <div class="form-group">
-                                    <label for="image" class="form-label">Upload Image</label>
-                                    <span class="text-danger">*</span>
-                                    <input type="file" name="image" id="imageUrl" class="form-control"
-                                        accept=".jpg,.jpeg,.png,.webp" required>
-                                    <small class="text-muted">Only JPG, JPEG, PNG, WEBP • Max 20MB</small>
-                                </div>
-                            </div>
-                        </div>
-
-                        <button type="submit" class="btn btn-primary">Add New</button>
-                    </form>
-
-                    @if ($heroAuth)
-                        <p class="mt-3 float-right">
-                            <strong>Last updated by:</strong> {{ $heroAuth->user->name ?? 'Unknown' }} at
-                            {{ $heroAuth->updated_at->format('d, M, Y. h:i A') }}
-                        </p>
-                    @endif
-                </div>
+        <x-admin.card :title="'Banner images ('.($heros->count() + 1).' of '.($maxHero + 1).')'">
+            <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                <figure class="overflow-hidden rounded-2xl ring-2 ring-gold-400">
+                    <img src="{{ cld('hero/hero4', 600) }}" alt="Fixed banner image" loading="lazy" class="aspect-[16/10] w-full object-cover">
+                    <figcaption class="flex items-center justify-between bg-white px-4 py-3">
+                        <span class="text-xs font-semibold text-brand-950/70">Fixed image, always shown first</span>
+                        <span class="badge bg-gold-300/50 text-gold-600">Locked</span>
+                    </figcaption>
+                </figure>
+                @foreach ($heros as $hero)
+                    <figure class="overflow-hidden rounded-2xl ring-1 ring-brand-900/10">
+                        <img src="{{ cloud_img($hero->image, 600) }}" alt="Banner image {{ $loop->iteration + 1 }}" loading="lazy" class="aspect-[16/10] w-full object-cover">
+                        <figcaption class="flex items-center justify-between bg-white px-4 py-3">
+                            <span class="text-xs text-brand-950/50">#{{ $loop->iteration + 1 }} &middot; added {{ $hero->created_at->format('d M Y') }}</span>
+                            <x-admin.actions :delete="route('hero.delete', $hero)" message="This picture will be removed from the home banner." />
+                        </figcaption>
+                    </figure>
+                @endforeach
             </div>
-            <div class="section-top-border">
-                <h3 class="contact-title mb-30">
-                    Available Records
-                </h3>
-                <hr>
-                <div class="progress-table-wrap">
-                    <div class="progress-table">
-                        <div class="table-head">
-                            <div class="serial" style="width: 300px;">Images</div>
-                            <div class="percentage">Image_URL</div>
-                            <div class="percentage">Actions</div>
-                        </div>
-                        @foreach ($heros as $hero)
-                            <div class="table-row">
-                                <div class="serial" style="width: 300px;">
-                                    @if ($hero->image)
-                                        <img src="{{ $hero->image }}" class="rounded" style="width: auto; height: 50px;"
-                                            alt="Image">
-                                    @else
-                                        N/A
-                                    @endif
-                                </div>
-                                <div class="percentage">
-                                    @if ($hero->image)
-                                        {{ \Illuminate\Support\Str::limit(strip_tags($hero->image), 30, '...') }}
-                                    @else
-                                        N/A
-                                    @endif
-                                </div>
-                                <div class="percentage">
-                                    <div class="btn-group btn-group-sm">
-                                        <form action="{{ route('hero.delete', $hero->id) }}" method="POST"
-                                            class="btn bg-danger p-0">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="bg-transparent border-none p-1 px-2"
-                                                onclick="return confirm('Delete this record?')">
-                                                <i class="fas fa-trash"></i>
-                                            </button>
-                                        </form>
-                                    </div>
-                                </div>
-                            </div>
-                        @endforeach
-                    </div>
-                </div>
-
-                <div class="container">
-                    <nav class="blog-pagination justify-content-center d-flexo mt-4">
-                        {{ $heros->links('pagination::bootstrap-5') }}
-                    </nav>
-                </div>
-
-                <!--================ Pagination Area =================-->
-                @include('includes.Dashpagination')
-            </div>
-        </div>
-    </section>
-
-@endsection
-@section('script')
-    <script>
-        $("#imageUrl").on("change", e => {
-            let file = e.target.files[0];
-            if (file) {
-                $("#previewUploadImg").attr("src", URL.createObjectURL(file));
-                $("#previewUploadImg").show();
-                $("#clearPreview").show();
-            }
-        });
-        $("#clearPreview").on("click", () => {
-            $("#imageUrl").val("");
-            $("#previewUploadImg").hide();
-            $("#clearPreview").hide();
-        });
-    </script>
-@endsection
+        </x-admin.card>
+    </div>
+</x-app-layout>

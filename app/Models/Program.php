@@ -21,6 +21,18 @@ class Program extends Model
         'updated_by',
     ];
 
+    protected static function booted()
+    {
+        static::creating(function (Program $program) {
+            $program->checkin_token = $program->checkin_token ?: \Illuminate\Support\Str::random(12);
+        });
+    }
+
+    public function attendances()
+    {
+        return $this->hasMany(Attendance::class);
+    }
+
     public function user()
     {
         return $this->belongsTo(User::class, 'updated_by');

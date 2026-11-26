@@ -1,134 +1,40 @@
-@extends('layouts.default')
-@section('title', 'Fellowship Past & Present Leaders - Lasu C&S Chapter')
-@section('TopSectionName', 'Fellowship Past & Present Leaders')
-@section('style')
-    <style>
-        .blog_area .alumni-card {
-            background-color: var(--surface-color);
-            border-radius: 8px;
-            overflow: hidden;
-            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
-            height: 100%;
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
-        }
-
-        .blog_area .alumni-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12);
-        }
-
-        .blog_area .alumni-card .alumni-image {
-            height: 280px;
-            overflow: hidden;
-            box-shadow: none;
-        }
-
-        .blog_area .alumni-card .alumni-image img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            transition: transform 0.5s ease;
-        }
-
-        .blog_area .alumni-card .alumni-content {
-            padding: 1.5rem;
-        }
-
-        .blog_area .alumni-card .alumni-content h4 {
-            margin-bottom: 0.25rem;
-            color: var(--heading-color);
-        }
-
-        .blog_area .alumni-card .alumni-content .alumni-class {
-            color: var(--accent-color);
-            font-weight: 600;
-            margin-bottom: 0.25rem;
-        }
-
-        .blog_area .alumni-card .alumni-content .alumni-position {
-            font-weight: 500;
-            margin-bottom: 1rem;
-            font-style: italic;
-        }
-
-        .blog_area .alumni-card .alumni-content p {
-            margin-bottom: 1.25rem;
-            font-size: 0.95rem;
-        }
-
-        .blog_area .alumni-card .alumni-content .read-more {
-            font-weight: 600;
-            color: var(--accent-color);
-            display: inline-flex;
-            align-items: center;
-        }
-
-        .blog_area .alumni-card .alumni-content .read-more i {
-            margin-left: 0.25rem;
-            transition: transform 0.3s ease;
-        }
-
-        .blog_area .alumni-card .alumni-content .read-more:hover {
-            color: color-mix(in srgb, var(--accent-color), transparent 25%);
-        }
-
-        .blog_area .alumni-card .alumni-content .read-more:hover i {
-            transform: translateX(4px);
-        }
-    </style>
-@endsection
+@extends('layouts.site')
+@section('title', 'Past & Present Leaders | LASU C&S Chapter')
+@section('description', 'Fellowship leaders, past and present, of the LASU Cherubim & Seraphim campus fellowship.')
+@section('solid-header', '1')
 
 @section('content')
-    @include('includes.topsection')
+    @include('includes.site.page-header', ['title' => 'Fellowship leaders', 'eyebrow' => 'Past & present', 'lead' => 'Honouring the men and women who have led the fellowship over the years.'])
 
-    <section class="blog_area section-padding single-post-area section">
-        <div class="container">
-            <div class="row">
-                <div class="col-lg-12 mb-5 mb-lg-0 mx-auto d-block">
-                    <div class="blog_left_sidebar">
-                        <div class="row mb-5">
-                            @if ($leaders->isEmpty())
-                                <h4 class="mx-auto d-block text-center">
-                                    No record found... Please check again later...
-                                </h4>
-                            @else
-                                @foreach ($leaders as $leader)
-                                    <div class="col-lg-4 col-md-6 mb-4" data-aos="fade-up" data-aos-delay="300">
-                                        <div class="alumni-card">
-                                            <div class="alumni-image">
-                                                @if ($leader->image)
-                                                    <img src="{{ $leader->image }}" alt="Image" class="img-fluid"
-                                                        loading="lazy">
-                                                @else
-                                                    <img src="assets/img/gallery/no-image.jpg" alt="Image"
-                                                        class="img-fluid" loading="lazy">
-                                                @endif
-                                            </div>
-                                            <div class="alumni-content">
-                                                <h4>{{ $leader->name }}</h4>
-                                                <p class="alumni-class">{{ $leader->class }}</p>
-                                                <p class="alumni-position">
-                                                    {{ $leader->position }}
-                                                </p>
-                                            </div>
-                                        </div>
-                                    </div>
-                                @endforeach
-                            @endif
-                        </div>
-
-                        <div class="container">
-                            <nav class="blog-pagination justify-content-center d-flexo mt-4">
-                                {{ $leaders->links('pagination::bootstrap-5') }}
-                            </nav>
-                        </div>
-                    </div>
+    <section class="py-20 lg:py-24" x-data="{ q: '', match(t) { return t.includes(this.q.trim().toLowerCase()) } }">
+        <div class="container-x">
+            @if ($leaders->isEmpty())
+                <p class="rounded-3xl bg-white p-12 text-center text-brand-950/60 ring-1 ring-brand-900/5">No leaders have been added yet. Please check again later.</p>
+            @else
+                <div class="mx-auto max-w-md">
+                    <label for="leader-search" class="sr-only">Search by name, class or position</label>
+                    <input id="leader-search" type="search" x-model="q" placeholder="Search by name, class or position"
+                        class="w-full rounded-full border border-brand-900/15 bg-white px-6 py-3.5 text-base placeholder:text-brand-950/40 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/30">
                 </div>
-            </div>
+                <div class="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                    @foreach ($leaders as $leader)
+                        <article x-show="match(@js(strtolower($leader->name.' '.$leader->class.' '.$leader->position)))" class="group relative overflow-hidden rounded-3xl bg-brand-900">
+                            @if ($leader->image)
+                                <img src="{{ cloud_img($leader->image, 700) }}" alt="{{ $leader->name }}" loading="lazy" decoding="async" class="aspect-[4/5] w-full object-cover transition duration-700 group-hover:scale-105">
+                            @else
+                                <div class="grid aspect-[4/5] w-full place-items-center bg-gradient-to-br from-brand-700 to-brand-900 font-display text-7xl font-semibold text-white/30">{{ mb_substr($leader->name, 0, 1) }}</div>
+                            @endif
+                            <div class="absolute inset-0 bg-gradient-to-t from-brand-950/90 via-brand-950/20 to-transparent"></div>
+                            <div class="absolute inset-x-0 bottom-0 p-5 text-white">
+                                <span class="rounded-full bg-gold-400 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-brand-950">{{ $leader->class }}</span>
+                                <h3 class="mt-2 text-xl font-semibold leading-tight">{{ $leader->name }}</h3>
+                                <p class="mt-1 text-sm text-white/75">{{ $leader->position }}</p>
+                            </div>
+                        </article>
+                    @endforeach
+                </div>
+                {{ $leaders->links('vendor.pagination.site') }}
+            @endif
         </div>
     </section>
-
-@endsection
-@section('script')
-    <script></script>
 @endsection

@@ -1,109 +1,67 @@
-@extends('layouts.default')
-@section('title', 'Contact Us - Lasu C&S Chapter')
-@section('TopSectionName', 'Contact Us')
-@section('style')
-    <style>
+@extends('layouts.site')
+@section('title', 'Contact Us | LASU C&S Chapter')
+@section('description', 'Get in touch with the LASU Cherubim & Seraphim campus fellowship: send a message, find our address and contact details.')
+@section('solid-header', '1')
 
-    </style>
-@endsection
 @section('content')
+    @include('includes.site.page-header', ['title' => 'Get in touch', 'eyebrow' => 'Contact', 'lead' => 'Questions, prayer requests or ideas? Send us a message and we will respond.'])
 
-    <!--================ Top section Area =================-->
-    @include('includes.topsection')
-
-    <!-- ================ contact section start ================= -->
-    <section class="contact-section">
-        <div class="container">
-            <div class="d-none d-sm-block mb-5 pb-4">
-                <!-- Custom Map -->
-                <div id="map" style="height: 480px;">
-                    @if (!empty($landing->map))
-                        <iframe width="100%" height="100%" style="border:0" loading="lazy" allowfullscreen
-                            src="{{ $landing->map }}">
-                        </iframe>
-                    @else
-                        <iframe width="100%" height="100%" style="border:0" loading="lazy" allowfullscreen
-                            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3964.4356869097387!2d3.197725773503807!3d6.466360623827753!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x103b8696500590b1%3A0xf27b47e41fad6dab!2sLagos%20State%20University!5e0!3m2!1sen!2sng!4v1765370287969!5m2!1sen!2sng">
-                        </iframe>
-                    @endif
-                </div>
+    <section class="py-20 lg:py-24">
+        <div class="container-x grid gap-10 lg:grid-cols-12">
+            <div class="lg:col-span-7">
+                <form action="{{ route('contact.send') }}" method="POST" class="rounded-3xl bg-white p-7 shadow-sm ring-1 ring-brand-900/5 sm:p-10">
+                    @csrf
+                    <div class="grid gap-5 sm:grid-cols-2">
+                        <div>
+                            <label for="name" class="text-sm font-semibold">Your name</label>
+                            <input id="name" name="name" type="text" value="{{ old('name') }}" required class="mt-2 w-full rounded-2xl border border-brand-900/15 bg-paper px-5 py-3.5 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/30">
+                            @error('name') <p class="mt-1.5 text-sm text-cross-600">{{ $message }}</p> @enderror
+                        </div>
+                        <div>
+                            <label for="email" class="text-sm font-semibold">Email address</label>
+                            <input id="email" name="email" type="email" value="{{ old('email') }}" required class="mt-2 w-full rounded-2xl border border-brand-900/15 bg-paper px-5 py-3.5 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/30">
+                            @error('email') <p class="mt-1.5 text-sm text-cross-600">{{ $message }}</p> @enderror
+                        </div>
+                    </div>
+                    <div class="mt-5">
+                        <label for="subject" class="text-sm font-semibold">Subject</label>
+                        <input id="subject" name="subject" type="text" value="{{ old('subject') }}" required class="mt-2 w-full rounded-2xl border border-brand-900/15 bg-paper px-5 py-3.5 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/30">
+                        @error('subject') <p class="mt-1.5 text-sm text-cross-600">{{ $message }}</p> @enderror
+                    </div>
+                    <div class="mt-5">
+                        <label for="message" class="text-sm font-semibold">Message</label>
+                        <textarea id="message" name="message" rows="7" required class="mt-2 w-full rounded-2xl border border-brand-900/15 bg-paper px-5 py-3.5 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/30">{{ old('message') }}</textarea>
+                        @error('message') <p class="mt-1.5 text-sm text-cross-600">{{ $message }}</p> @enderror
+                    </div>
+                    <button type="submit" class="btn btn-dark mt-7 w-full sm:w-auto">Send message <x-icon name="arrow-right" class="h-4 w-4" /></button>
+                </form>
             </div>
-            <div class="row">
-                <div class="col-12">
-                    <h2 class="contact-title">Get in Touch</h2>
-                </div>
-                <div class="col-lg-8">
-                    @if (session('success'))
-                        <div class="alert alert-success">{{ session('success') }}</div>
-                    @endif
 
-                    <form class="form-contact contact_form" action="{{ route('contact.send') }}" method="POST"
-                        id="contactForm" autocomplete="off">
-                        @csrf
-
-                        <div class="row">
-                            <div class="col-sm-6">
-                                <div class="form-group">
-                                    <input class="form-control" name="name" id="name" type="text"
-                                        placeholder="Enter your Fullname" minlength="3" maxlength="50" required>
-                                </div>
-                            </div>
-                            <div class="col-sm-6">
-                                <div class="form-group">
-                                    <input class="form-control" name="email" id="email" type="email" required
-                                        placeholder="Enter your Email" autocomplete="on">
-                                </div>
-                            </div>
-                            <div class="col-12">
-                                <div class="form-group">
-                                    <input class="form-control" name="subject" id="subject" type="text" required
-                                        placeholder="Enter your Subject" minlength="3" maxlength="50">
-                                </div>
-                            </div>
-
-                            <div class="col-12">
-                                <div class="form-group">
-                                    <textarea required class="form-control w-100" name="message" id="message" cols="30" rows="9"
-                                        placeholder="Enter Message"></textarea>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="form-group mt-3">
-                            <button type="submit" class="button button-contactForm boxed-btn">Send</button>
-                        </div>
-                    </form>
-                </div>
-                <div class="col-lg-3 offset-lg-1">
-                    <div class="media contact-info">
-                        <span class="contact-info__icon"><i class="fa-solid fa-location-dot"></i></span>
-                        <div class="media-body">
-                            <h3>Current Address.</h3>
-                            <p>{{ $landing?->address ?: 'Not Available' }}</p>
+            <div class="space-y-5 lg:col-span-5">
+                @foreach ([
+                    ['map-pin', 'Address', $landing?->address, null],
+                    ['phone', 'Phone', $landing?->phone, $landing?->phone ? 'tel:'.preg_replace('/\s+/', '', $landing->phone) : null],
+                    ['mail', 'Email', $landing?->email, $landing?->email ? 'mailto:'.$landing->email : null],
+                ] as [$icon, $label, $value, $href])
+                    <div class="flex gap-4 rounded-3xl bg-white p-6 shadow-sm ring-1 ring-brand-900/5">
+                        <span class="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-brand-50 text-brand-700"><x-icon :name="$icon" class="h-5 w-5" /></span>
+                        <div class="min-w-0">
+                            <p class="text-xs font-semibold uppercase tracking-wider text-brand-950/50">{{ $label }}</p>
+                            @if ($value && $href)
+                                <a href="{{ $href }}" class="mt-1 block break-words font-semibold hover:text-brand-600">{{ $value }}</a>
+                            @else
+                                <p class="mt-1 font-semibold">{{ $value ?: 'Not available' }}</p>
+                            @endif
                         </div>
                     </div>
-                    <div class="media contact-info">
-                        <span class="contact-info__icon"><i class="fa-solid fa-mobile-screen-button"></i></span>
-                        <div class="media-body">
-                            <h3>Contact Information.</h3>
-                            <p>{{ $landing?->phone ?: 'Not Available' }}</p>
-                        </div>
+                @endforeach
+
+                @if (! empty($landing?->map))
+                    <div class="overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-brand-900/5">
+                        <iframe src="{{ $landing->map }}" title="Our location" class="h-72 w-full border-0" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
                     </div>
-                    <div class="media contact-info">
-                        <span class="contact-info__icon"><i class="fa-solid fa-envelope"></i></span>
-                        <div class="media-body">
-                            <h3>Email Address</h3>
-                            <p>{{ $landing?->email ?: 'Not Available' }}</p>
-                        </div>
-                    </div>
-                </div>
+                @endif
             </div>
         </div>
     </section>
-    <!-- ================ contact section end ================= -->
-
-
-@endsection
-@section('script')
-    <script></script>
 @endsection

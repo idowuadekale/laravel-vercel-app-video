@@ -1,327 +1,74 @@
-@extends('layouts.default')
-@section('title', 'Programs - Lasu C&S Chapter')
-@section('TopSectionName', 'Check our Programs')
-@section('style')
-    <style>
-        :root {
-            --accent-color: #2e0e8c;
-            /* Accent color that represents your brand on the website. It's used for buttons, links, and other elements that need to stand out */
-            --default-color: rgba(52, 36, 36, 0.8);
-            /* Default color used for the majority of the text content across the entire website */
-            --surface-color: #f5f3f9;
-            /* The surface color is used as a background of boxed elements within sections, such as cards, icon boxes, or other elements that require a visual separation from the global background. */
-        }
+@extends('layouts.site')
+@section('title', 'Programs | LASU C&S Chapter')
+@section('description', 'Upcoming and past programs of the LASU Cherubim & Seraphim campus fellowship: dates, times, RSVP and calendar links.')
+@section('solid-header', '1')
 
-        .text-accent {
-            color: var(--accent-color);
-        }
-
-        .text-accent:hover {
-            color: rgb(30, 9, 90);
-        }
-
-        /* 🔹 Button styling - smaller + responsive + inline */
-        .share-section a {
-            display: inline-flex;
-            align-items: center;
-            font-size: 0.85rem;
-            padding: 4px 8px;
-            margin: 2px;
-            border-radius: 8px;
-            text-decoration: none;
-            white-space: nowrap;
-        }
-
-
-        .program-details a {
-            display: inline-block;
-            color: var(--accent-color);
-            font-weight: 500;
-            font-size: 0.85rem;
-            margin-top: 0.25rem;
-            text-decoration: none;
-        }
-
-        .program-details a:hover {
-            text-decoration: underline;
-        }
-    </style>
-@endsection
 @section('content')
+    @include('includes.site.page-header', ['title' => 'Programs', 'eyebrow' => 'What\'s happening', 'lead' => 'Services, retreats and gatherings of the fellowship. Find a date, RSVP and add it to your calendar.'])
 
-    <!--================ Top section Area =================-->
-    @include('includes.topsection')
-
-    <!-- Services Section -->
-    <section id="services" class="services section">
-        <div class="container" data-aos="fade-up" data-aos-delay="100">
-            <div class="service-header">
-                <div class="row align-items-center">
-                    <div class="col-lg-8 col-md-12">
-                        <div class="service-intro">
-                            <h2 class="service-heading">
-                                <div>
-                                    Current Administration
-                                </div>
-                                <div><span>Available programs</span></div>
-                            </h2>
-                        </div>
-                    </div>
-                    <div class="col-lg-4 col-md-12">
-                        <div class="service-summary">
-                            <p>
-                                Here, you’ll find information about our upcoming and past events, designed to help you grow
-                                spiritually, build lasting friendships, and discover your God-given purpose.
-                            </p>
-                        </div>
-                    </div>
+    <section class="py-20 lg:py-24">
+        <div class="container-x">
+            @if ($programs->isEmpty())
+                <div class="rounded-3xl bg-white p-12 text-center shadow-sm ring-1 ring-brand-900/5">
+                    <span class="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-gold-300/40 text-gold-600"><x-icon name="calendar" class="h-7 w-7" /></span>
+                    <h2 class="mt-5 text-2xl font-semibold">No programs yet</h2>
+                    <p class="mx-auto mt-2 max-w-md text-brand-950/60">Please check again later. New programs are being planned.</p>
                 </div>
-                <hr>
-            </div>
-
-            <div class="row justify-content-center">
-                @forelse ($programs as $program)
-                    <div class="col-lg-4 col-md-6 col-sm-6" data-aos="fade-up" data-aos-delay="100">
-                        <div class="service-card position-relative z-1">
-                            <div class="service-icon">
-                                @if (!empty($program->image))
-                                    <img src="{{ $program->image }}" alt="{{ $program->name }}"
-                                        class="img-fluid rounded clickable-image" style="max-width:80px; cursor:pointer;"
-                                        title="{{ $program->name }} Flyer" data-image="{{ $program->image }}">
+            @else
+                <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                    @foreach ($programs as $program)
+                        @php
+                            $date = \Carbon\Carbon::parse($program->date);
+                            $time = \Carbon\Carbon::parse($program->time);
+                            $start = \Carbon\Carbon::parse($date->format('Y-m-d').' '.$time->format('H:i:s'));
+                            $isPast = $start->isPast();
+                            $plain = trim(preg_replace('/\s+/', ' ', strip_tags(html_entity_decode((string) $program->details))));
+                            $calendarUrl = 'https://calendar.google.com/calendar/render?action=TEMPLATE'
+                                .'&text='.rawurlencode($program->name)
+                                .'&dates='.$start->format('Ymd\THis').'/'.$start->copy()->addHours(2)->format('Ymd\THis')
+                                .'&details='.rawurlencode(\Illuminate\Support\Str::limit($plain, 500))
+                                .'&location='.rawurlencode('Church Auditorium')
+                                .'&ctz=Africa/Lagos';
+                        @endphp
+                        <article class="group flex flex-col overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-brand-900/5 transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-brand-900/10">
+                            <a href="{{ route('programs.show', $program) }}" class="relative block overflow-hidden bg-brand-900" aria-label="{{ $program->name }}">
+                                @if ($program->image)
+                                    <img src="{{ cloud_img($program->image, 800) }}" alt="{{ $program->name }} flyer" loading="lazy" decoding="async" class="aspect-[16/10] w-full object-cover transition duration-700 group-hover:scale-105">
                                 @else
-                                    <img src="assets/img/gallery/no-image.jpg" alt="no-image" class="img-fluid"
-                                        style="max-width:60px; cursor:not-allowed;" title="No Image">
+                                    <div class="grid aspect-[16/10] w-full place-items-center bg-gradient-to-br from-brand-700 to-brand-900 text-white/25"><x-icon name="cross" class="h-16 w-16" /></div>
                                 @endif
-                            </div>
-                            <a href="{{ route('programs.show', $program->slug) }}"
-                                class="card-action d-flex align-items-center justify-content-center rounded-circle">
-                                <i class="fas fa-external-link-alt"></i>
+                                <span class="absolute left-4 top-4 rounded-2xl bg-white px-3.5 py-2 text-center shadow-lg">
+                                    <span class="block font-display text-xl font-semibold leading-none text-brand-950">{{ $date->format('d') }}</span>
+                                    <span class="mt-0.5 block text-[10px] font-semibold uppercase tracking-wider text-cross-600">{{ $date->format('M') }}</span>
+                                </span>
+                                @if ($isPast)
+                                    <span class="absolute right-4 top-4 rounded-full bg-brand-950/70 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-white backdrop-blur">Past</span>
+                                @endif
                             </a>
-                            <h3>
-                                <a href="{{ route('programs.show', $program->slug) }}">
-                                    {{ $program->name }}
-                                    <span>
-                                        {{ \Carbon\Carbon::parse($program->date)->format('l, F jS Y') }}
-                                        <br>
-                                        <small>
-                                            {{ $program->semester }} -
-                                            {{ \Carbon\Carbon::createFromFormat('H:i:s', $program->time)->format('g:i A') }}
-                                        </small>
-                                    </span>
-                                </a>
-                            </h3>
-                            @php
-                                $fetchBody = strip_tags(html_entity_decode($program->details));
-                                $words = explode(' ', $fetchBody);
-                                $wordCount = count($words);
-                            @endphp
-                            <p class="program-details" style="text-align:start">
-                                @if ($wordCount <= 30)
-                                    {{ $fetchBody }}
-                                @else
-                                    {{ implode(' ', array_slice($words, 0, 30)) }}...
-                                    <a href="{{ route('programs.show', $program->slug) }}">
-                                        Read More
-                                    </a>
-                                @endif
-                            </p>
-                            {{-- Share Buttons --}}
-                            <div class="share-section mt-2">
-                                <a href="{{ $program->rsvp }}" class="text-accent" target="_blank">
-                                    <i class="fas fa-globe"></i> RSVP
-                                </a>
-                                <a href="javascript:void(0)" class="text-accent save-to-calendar"
-                                    data-title="{{ $program->name }}"
-                                    data-date="{{ $program->date }}T{{ $program->time }}" data-duration="120"
-                                    data-description="{{ $program->details }}" data-location="Church Auditorium">
-                                    <i class="far fa-calendar-plus"></i> Add to Calendar
-                                </a>
-                                {{-- Native Share (mobile) --}}
-                                <a href="javascript:void(0)" class="text-accent share-program"
-                                    data-title="{{ $program->name }}"
-                                    data-url="{{ route('programs.show', $program->slug) }}"
-                                    data-description="{{ Str::limit($program->details, 150) }}"
-                                    data-date="{{ \Carbon\Carbon::parse($program->date)->format('l, F jS Y') }}"
-                                    data-time="{{ \Carbon\Carbon::createFromFormat('H:i:s', $program->time)->format('g:i A') }}"
-                                    data-image="{{ $program->image ?? asset('assets/img/gallery/no-image.jpg') }}">
-                                    <i class="fas fa-share-alt"></i> Share
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="modal fade" id="imageModal" tabindex="-1" aria-hidden="true">
-                        <div class="modal-dialog modal-dialog-centered">
-                            <div class="modal-content bg-transparent border-0 shadow-none">
-                                <img id="modalImage" src="" class="img-fluid rounded" alt="Program Flyer">
-                            </div>
-                        </div>
-                    </div>
-                @empty
-                    <div class="col-12 text-center py-5">
-                        <h4> No record found... Please check again later...</h4>
-                    </div>
-                @endforelse
-            </div>
-            <div class="container">
-                <nav class="blog-pagination justify-content-center d-flexo mt-4">
-                    {{ $programs->links('pagination::bootstrap-5') }}
-                </nav>
-            </div>
-            {{-- <div class="p-2">
-            {{ $programs->links('pagination::bootstrap-5') }}
-        </div> --}}
+                            <div class="flex flex-1 flex-col p-6">
+                                <h2 class="font-display text-xl font-semibold leading-snug"><a href="{{ route('programs.show', $program) }}" class="hover:text-brand-600">{{ $program->name }}</a></h2>
+                                <p class="mt-2 text-sm text-brand-950/60">{{ $date->format('l, F jS Y') }} &middot; {{ $time->format('g:i A') }}@if ($program->semester) &middot; {{ $program->semester }}@endif</p>
+                                <p class="mt-4 text-sm leading-relaxed text-brand-950/70">{{ \Illuminate\Support\Str::words($plain, 30) }}</p>
 
-            <!--================ Pagination Area =================-->
-            @include('includes.pagination')
+                                <div class="mt-auto flex flex-wrap items-center gap-2 pt-6">
+                                    @if ($program->checkin_open)
+                                        <a href="{{ route('checkin.show', $program->checkin_token) }}" class="btn btn-gold !px-5 !py-2.5"><x-icon name="check" class="h-4 w-4" /> Check in</a>
+                                    @endif
+                                    <a href="{{ route('programs.show', $program) }}" class="btn btn-dark !px-5 !py-2.5">Details</a>
+                                    @if ($program->rsvp && ! $isPast)
+                                        <a href="{{ $program->rsvp }}" target="_blank" rel="noopener" class="btn btn-outline !px-5 !py-2.5">RSVP</a>
+                                    @endif
+                                    @unless ($isPast)
+                                        <a href="{{ $calendarUrl }}" target="_blank" rel="noopener" class="grid h-10 w-10 place-items-center rounded-full border border-brand-900/15 text-brand-900 transition hover:bg-brand-900 hover:text-white" aria-label="Add {{ $program->name }} to calendar" title="Add to calendar"><x-icon name="calendar" class="h-4 w-4" /></a>
+                                    @endunless
+                                    <div class="ml-auto"><x-share :title="$program->name" :text="\Illuminate\Support\Str::limit($plain, 150)" :url="route('programs.show', $program)" /></div>
+                                </div>
+                            </div>
+                        </article>
+                    @endforeach
+                </div>
+                {{ $programs->links('vendor.pagination.site') }}
+            @endif
         </div>
-    </section><!-- /Services Section -->
-
-
-@endsection
-@section('script')
-    <script>
-        $(document).ready(function() {
-
-            document.addEventListener('click', function(e) {
-                let shareBtn = e.target.closest('.share-program');
-                if (shareBtn) {
-                    let title = shareBtn.getAttribute('data-title');
-                    let details = shareBtn.getAttribute('data-description');
-                    let date = shareBtn.getAttribute('data-date');
-                    let time = shareBtn.getAttribute('data-time');
-                    let url = shareBtn.getAttribute('data-url');
-                    let image = shareBtn.getAttribute('data-image');
-
-                    let fullMessage =
-                        `${title}\n\n${details}\n\n📅 ${date} at ${time}\n🖼 Flyer: ${image}\n🔗 RSVP: ${url}`;
-
-                    if (navigator.share) {
-                        navigator.share({
-                            title: title,
-                            text: fullMessage,
-                            url: url
-                        }).catch(err => console.log('Share cancelled:', err));
-                    } else {
-                        // Fallback if share not supported
-                        alert("Copy and share this:\n\n" + fullMessage);
-                    }
-                }
-            });
-
-            document.addEventListener('click', function(e) {
-                if (e.target.classList.contains('toggle-details')) {
-                    let p = e.target.closest('p');
-                    p.querySelector('.short-text').classList.toggle('d-none');
-                    p.querySelector('.full-text').classList.toggle('d-none');
-                    e.target.textContent = e.target.textContent === 'Read More' ? 'Show Less' : 'Read More';
-                }
-            });
-
-            document.addEventListener('click', function(e) {
-                if (e.target.classList.contains('clickable-image')) {
-                    let img = e.target.getAttribute('data-image');
-                    document.getElementById('modalImage').src = img;
-                    new bootstrap.Modal(document.getElementById('imageModal')).show();
-                }
-            });
-
-            // Handle all calendar save links
-            document.addEventListener('click', function(e) {
-                if (e.target.closest('.save-to-calendar')) {
-                    e.preventDefault();
-                    const link = e.target.closest('.save-to-calendar');
-                    addToCalendarDirectly(link);
-                }
-            });
-
-            function addToCalendarDirectly(link) {
-                const title = link.getAttribute('data-title');
-                const dateStr = link.getAttribute('data-date');
-                const duration = parseInt(link.getAttribute('data-duration')) || 120; // Default 2 hours
-                const description = link.getAttribute('data-description') || '';
-                const location = link.getAttribute('data-location') || '';
-
-                try {
-                    const startDate = new Date(dateStr);
-                    const endDate = new Date(startDate.getTime() + duration * 60000);
-
-                    // 1. First try the Web Calendar API (works on some mobile devices)
-                    if (navigator.calendar && navigator.calendar.createEvent) {
-                        navigator.calendar.createEvent({
-                            title: title,
-                            location: location,
-                            description: description,
-                            startDate: startDate,
-                            endDate: endDate
-                        });
-                        showSavedFeedback(link);
-                        return;
-                    }
-
-                    // 2. Try the MS Outlook protocol (works for Outlook desktop)
-                    if (navigator.userAgent.includes('Windows')) {
-                        const outlookUrl = generateOutlookUrl(title, startDate, endDate, description, location);
-                        window.location.href = outlookUrl;
-                        setTimeout(() => showSavedFeedback(link), 500);
-                        return;
-                    }
-
-                    // 3. Try the Google Calendar web interface
-                    const googleUrl = generateGoogleCalendarUrl(title, startDate, endDate, description, location);
-                    window.open(googleUrl, '_blank');
-                    showSavedFeedback(link);
-
-                } catch (error) {
-                    console.error('Error adding to calendar:', error);
-                    // Fallback to manual .ics download if all else fails
-                    downloadIcsFile(title, startDate, endDate, description, location);
-                    showSavedFeedback(link);
-                }
-            }
-
-            function generateGoogleCalendarUrl(title, startDate, endDate, description, location) {
-                const format = (date) => date.toISOString().replace(/-|:|\.\d+/g, '');
-                return `https://www.google.com/calendar/render?action=TEMPLATE` +
-                    `&text=${encodeURIComponent(title)}` +
-                    `&dates=${format(startDate)}/${format(endDate)}` +
-                    `&details=${encodeURIComponent(description)}` +
-                    `&location=${encodeURIComponent(location)}` +
-                    `&sf=true&output=xml`;
-            }
-
-            function generateOutlookUrl(title, startDate, endDate, description, location) {
-                const format = (date) => date.toISOString().replace(/-|:|\.\d+/g, '').slice(0, 15) + 'Z';
-                return `outlookcal:${format(startDate)}/${format(endDate)}` +
-                    `?subject=${encodeURIComponent(title)}` +
-                    `&body=${encodeURIComponent(description)}` +
-                    `&location=${encodeURIComponent(location)}`;
-            }
-
-            function downloadIcsFile(title, startDate, endDate, description, location) {
-                const icsData = [
-                    'BEGIN:VCALENDAR',
-                    'VERSION:2.0',
-                    'BEGIN:VEVENT',
-                    `UID:${Date.now()}@yourdomain.com`,
-                    `DTSTAMP:${new Date().toISOString().replace(/-|:|\.\d+/g, '')}`,
-                    `DTSTART:${startDate.toISOString().replace(/-|:|\.\d+/g, '')}`,
-                    `DTEND:${endDate.toISOString().replace(/-|:|\.\d+/g, '')}`,
-                    `SUMMARY:${title}`,
-                    `DESCRIPTION:${description.replace(/\n/g, '\\n')}`,
-                    `LOCATION:${location}`,
-                    'END:VEVENT',
-                    'END:VCALENDAR'
-                ].join('\r\n');
-
-                // Create invisible iframe to handle the download
-                const iframe = document.createElement('iframe');
-                iframe.style.display = 'none';
-                iframe.src = URL.createObjectURL(new Blob([icsData], {
-                    type: 'text/calendar'
-                }));
-                document.body.appendChild(iframe);
-                setTimeout(() => document.body.removeChild(iframe), 1000);
-            }
-        });
-    </script>
+    </section>
 @endsection

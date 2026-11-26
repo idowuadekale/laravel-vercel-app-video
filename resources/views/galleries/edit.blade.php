@@ -1,147 +1,18 @@
-@extends("layouts.default")
-@section("title", "Gallery - Lasu C&S Chapter")
-@section("TopSectionName", "Edit Gallery")
-@section("style")
-<style>
-</style>
-@endsection
-@section("content")
+<x-app-layout>
+    <x-slot name="header">Edit album</x-slot>
 
-<!--================ Top section Area =================-->
-@include("includes.topsection")
-
-<section class="button-area">
-    <div class="container box_1170 border-top-generic">
-        <div class="row">
-            <div class="col-12">
-                <h2 class="contact-title">
-                    Edit Gallery Record
-                </h2>
-                <hr>
-
-                <div class="float-right">
-                    @if (session()->has("success"))
-                    <div class="alert alert-success alert-dismissible fade show" id="success-alert">
-                        {{session()->get("success")}}
-                    </div>
-                    @endif
-                    <script>
-                    // Auto-dismiss after 4 seconds
-                    setTimeout(function() {
-                        let alert = document.getElementById('success-alert');
-                        if (alert) {
-                            alert.classList.remove('show');
-                            alert.classList.add('fade');
-                            setTimeout(() => alert.remove(), 900); // Optional: remove element after fade
-                        }
-                    }, 8000); //8seconds
-                    </script>
-                </div>
-                <div class="mx-auto text-center shadow-sm mb-3">
-                    @if ($errors->any())
-                    <ul class="d-md-inline-flex">
-                        @foreach ($errors->all() as $error)
-                        <li class="text-danger m-2">{{$error}}</li>
-                        @endforeach
-                    </ul>
-                    @endif
-                </div>
+    <x-admin.card title="Edit album">
+        <form action="{{ route('galleries.update', $gallery) }}" method="POST" enctype="multipart/form-data" autocomplete="off" class="grid gap-5 sm:grid-cols-2">
+            @csrf
+            @method('PUT')
+                <x-admin.input name="name" label="Name of program" type="text" :value="$gallery->name" required maxlength="150" />
+                <x-admin.input name="date" label="Date" type="date" :value="\Carbon\Carbon::parse($gallery->date)->format('Y-m-d')" required />
+                <x-admin.input name="live" label="Live session link" type="url" :value="$gallery->live" placeholder="https://youtube.com/..." />
+                <x-admin.input name="link" label="Gallery link (Google Drive etc.)" type="url" :value="$gallery->link" required placeholder="https://drive.google.com/..." />
+            <div class="form-actions flex items-center justify-between gap-3 sm:col-span-2">
+                <a href="{{ route('galleries.create') }}" class="btn btn-outline btn-sm"><x-icon name="arrow-left" class="h-3.5 w-3.5" /> Cancel</a>
+                <x-admin.submit>Save changes</x-admin.submit>
             </div>
-
-            <div class="col-md-12">
-                <form class="form-contact contact_form" action="{{ route('galleries.update', $gallery) }}"
-                    enctype="multipart/form-data" method="POST" autocomplete="off">
-                    @csrf
-                    @method('PUT')
-
-                    <div class="row">
-                        <div class="col-sm-6">
-                            <div class="form-group">
-                                <label for="name" class="form-label">Name of Program</label>
-                                <span class="text-danger">*</span>
-                                <input type="text" name="name" id="name" class="form-control" minlength="3"
-                                    maxlength="150" required placeholder="Enter Name of Program (ex: Freshers day)"
-                                    value="{{ old('name', $gallery->name) }}">
-                            </div>
-                        </div>
-                        <div class="col-sm-6">
-                            <!-- Date-only picker -->
-                            <div class="form-group">
-                                <label for="date" class="form-label">Date</label>
-                                <span class="text-danger">*</span>
-                                <div class="input-group">
-                                    <input type="text" name="date" class="form-control" id="datePicker"
-                                        placeholder="Select Program Date" readonly required
-                                        value="{{ old('date', $gallery->date) }}">
-                                    <span class="input-group-text"><i class="fas fa-calendar-alt"></i></span>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-sm-6">
-                            <div class="form-group">
-                                <label for="live" class="form-label">Live Session</label>
-                                <small class="text-warning">(optional)</small>
-                                <input type="url" name="live" id="live" class="form-control"
-                                    placeholder="Enter Live Session link (ex: https://facebook ...)"
-                                    value="{{ old('live', $gallery->live) }}">
-                            </div>
-                        </div>
-                        <div class="col-sm-6">
-                            <div class="form-group">
-                                <label for="link" class="form-label">
-                                    Gallery Link
-                                    <small>(Google Drive)</small>
-                                </label>
-                                <span class="text-danger">*</span>
-                                <input type="url" name="link" id="link" class="form-control" required
-                                    placeholder="Paste any image URL (Google Drive...)"
-                                    value="{{ old('link', $gallery->link) }}">
-                            </div>
-                        </div>
-                    </div>
-
-                    <button type="submit" class="btn btn-primary">Update</button>
-                </form>
-
-                <!--================ Pagination Area =================-->
-                @include("includes.Dashpagination")
-            </div>
-        </div>
-    </div>
-</section>
-
-@endsection
-@section("script")
-<script>
-$(document).ready(function() {
-    // Get current date and time
-    const now = new Date();
-
-    // Date-only picker (no future dates)
-    flatpickr("#datePicker", {
-        dateFormat: "Y/m/d",
-        maxDate: now, // Disable future dates
-        allowInput: true,
-        clickOpens: true,
-        onOpen: function(selectedDates, dateStr, instance) {
-            instance.setDate(instance.input.value, false);
-        }
-    });
-
-    // Date-time picker (no future dates/times)
-    flatpickr("#datetimePicker", {
-        enableTime: true,
-        dateFormat: "Y-m-d H:i",
-        time_24hr: false,
-        maxDate: now, // Disable future dates
-        allowInput: true,
-        clickOpens: true,
-        minuteIncrement: 1,
-        onOpen: function(selectedDates, dateStr, instance) {
-            instance.setDate(instance.input.value, false);
-        }
-    });
-
-});
-</script>
-@endsection
+        </form>
+    </x-admin.card>
+</x-app-layout>

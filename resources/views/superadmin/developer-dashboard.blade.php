@@ -1,133 +1,62 @@
-@extends('layouts.default')
-@section('title', 'Developer Dashboard - Lasu C&S Chapter')
-@section('TopSectionName', ' Welcome back, Developer')
-@section('style')
-    <style>
-    </style>
-@endsection
-@section('content')
+<x-app-layout>
+    <x-slot name="header">Developer dashboard</x-slot>
+    <x-slot name="actions">
+        <a href="{{ route('developer.createSuper') }}" class="btn btn-outline btn-sm"><x-icon name="plus" class="h-3.5 w-3.5" /> Super admin</a>
+        <a href="{{ route('superadmin.create') }}" class="btn btn-dark btn-sm"><x-icon name="plus" class="h-3.5 w-3.5" /> Admin</a>
+    </x-slot>
 
-    <!--================ Top section Area =================-->
-    @include('includes.topsection')
+    <div class="grid gap-8">
+        <x-admin.card title="Protected settings" subtitle="Only you can change these. They appear on the public website.">
+            <form method="POST" action="{{ route('developer.settings.update') }}" class="grid gap-5 sm:grid-cols-2">
+                @csrf
+                @method('PUT')
+                <x-admin.input name="map" label="Map link (Google Maps embed link)" type="url" :value="$landing?->map" class="sm:col-span-2" placeholder="https://www.google.com/maps/embed?pb=..." hint="Google Maps: Share, then Embed a map, then copy only the link inside src=&quot;...&quot;. Shown on the Contact page." />
+                <x-admin.input name="old_site_label" label="Previous website name" :value="\App\Models\Setting::value('old_site_label')" maxlength="60" placeholder="Our first website (2015)" hint="The text of the footer link." />
+                <x-admin.input name="old_site_url" label="Previous website link" type="url" :value="\App\Models\Setting::value('old_site_url')" placeholder="https://old-fellowship-site.example.com" hint="Leave both blank to hide the link." />
+                <div class="form-actions flex justify-end sm:col-span-2"><x-admin.submit>Save settings</x-admin.submit></div>
+            </form>
+        </x-admin.card>
 
-    <section class="button-area">
-        <div class="container box_1170 border-top-generic">
-            <div class="row">
-                <div class="col-12">
-                    <h2 class="contact-title">
-                        <a href="{{ route('superadmin.create') }}" class="btn">Create Admin</a> |
-                        <a href="{{ route('developer.createSuper') }}" class="btn">Create Super Admin</a>
-                    </h2>
-                    <hr>
-
-                    <div class="float-right">
-                        @if (session()->has('success'))
-                            <div class="alert alert-success alert-dismissible fade show" id="success-alert">
-                                {{ session()->get('success') }}
-                            </div>
-                        @endif
-                        <script>
-                            // Auto-dismiss after 4 seconds
-                            setTimeout(function() {
-                                let alert = document.getElementById('success-alert');
-                                if (alert) {
-                                    alert.classList.remove('show');
-                                    alert.classList.add('fade');
-                                    setTimeout(() => alert.remove(), 900); // Optional: remove element after fade
-                                }
-                            }, 8000); //8seconds
-                        </script>
-                    </div>
-                    <div class="mx-auto text-center shadow-sm mb-3">
-                        @if ($errors->any())
-                            <ul class="d-md-inline-flex">
-                                @foreach ($errors->all() as $error)
-                                    <li class="text-danger m-2">{{ $error }}</li>
-                                @endforeach
-                            </ul>
-                        @endif
-                    </div>
+        <x-admin.card title="Super admins" :subtitle="$supers->count().' account'.($supers->count() === 1 ? '' : 's')">
+            @if ($supers->isEmpty())
+                <x-admin.empty text="No super admins yet." />
+            @else
+                <div class="-mx-3 overflow-x-auto">
+                    <table class="tbl">
+                        <thead><tr><th>Name</th><th>Email</th><th class="text-right">Actions</th></tr></thead>
+                        <tbody>
+                            @foreach ($supers as $super)
+                                <tr>
+                                    <td><span class="font-semibold">{{ $super->name }}</span></td>
+                                    <td class="text-brand-950/70">{{ $super->email }}</td>
+                                    <td><x-admin.actions :edit="route('developer.accounts.edit', $super)" :delete="route('developer.destroy-super', $super->id)" :message="'Remove '.$super->name.' and their access?'" /></td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
                 </div>
+            @endif
+        </x-admin.card>
 
-                <div class="col-md-12">
-                    <div class="pb-5 mb-5">
-                        <h2>Admins</h2>
-                        <table class="table table-bordered table-striped">
-                            <tr>
-                                <th>ID</th>
-                                <th>Name</th>
-                                <th>Email</th>
-                                <th>Role</th>
-                                <th>Action</th>
-                            </tr>
-                            @forelse($admins as $admin)
+        <x-admin.card title="Admins" :subtitle="$admins->count().' account'.($admins->count() === 1 ? '' : 's')">
+            @if ($admins->isEmpty())
+                <x-admin.empty text="No admins yet." />
+            @else
+                <div class="-mx-3 overflow-x-auto">
+                    <table class="tbl">
+                        <thead><tr><th>Name</th><th>Email</th><th class="text-right">Actions</th></tr></thead>
+                        <tbody>
+                            @foreach ($admins as $admin)
                                 <tr>
-                                    <td>{{ $admin->id }}</td>
-                                    <td>{{ $admin->name }}</td>
-                                    <td>{{ $admin->email }}</td>
-                                    <td>{{ $admin->role }}</td>
-                                    <td>
-                                        <form action="{{ route('superadmin.destroy', $admin->id) }}" method="POST"
-                                            onsubmit="return confirm('Delete admin?')">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="text-muted">Delete</button>
-                                        </form>
-                                    </td>
+                                    <td><span class="font-semibold">{{ $admin->name }}</span></td>
+                                    <td class="text-brand-950/70">{{ $admin->email }}</td>
+                                    <td><x-admin.actions :edit="route('developer.accounts.edit', $admin)" :delete="route('superadmin.destroy', $admin->id)" :message="'Remove '.$admin->name.' and their access?'" /></td>
                                 </tr>
-                            @empty
-                                <tr>
-                                    <td colspan="4" class="text-center py-4">No Record found.</td>
-                                </tr>
-                            @endforelse
-                        </table>
-                    </div>
-
-                    <div>
-                        <h2>Super Admins</h2>
-                        <table class="table table-bordered table-striped">
-                            <tr>
-                                <th>ID</th>
-                                <th>Name</th>
-                                <th>Email</th>
-                                <th>Role</th>
-                                <th>Action</th>
-                            </tr>
-                            @forelse($supers as $super)
-                                <tr>
-                                    <td>{{ $super->id }}</td>
-                                    <td>{{ $super->name }}</td>
-                                    <td>{{ $super->email }}</td>
-                                    <td>{{ $super->role }}</td>
-                                    <td>
-                                        @if ($super->email !== auth()->user()->email)
-                                            <form action="{{ route('developer.destroy-super', $super->id) }}"
-                                                method="POST" onsubmit="return confirm('Delete super admin?')">
-                                                @csrf
-                                                @method('DELETE')
-                                                <button type="submit">Delete</button>
-                                            </form>
-                                        @else
-                                            <span>Cannot delete yourself</span>
-                                        @endif
-                                    </td>
-                                </tr>
-                            @empty
-                                <tr>
-                                    <td colspan="4" class="text-center py-4">No Record found.</td>
-                                </tr>
-                            @endforelse
-                        </table>
-                    </div>
+                            @endforeach
+                        </tbody>
+                    </table>
                 </div>
-            </div>
-
-            <!--================ Pagination Area =================-->
-            @include('includes.Dashpagination')
-        </div>
-    </section>
-
-@endsection
-@section('script')
-    <script></script>
-@endsection
+            @endif
+        </x-admin.card>
+    </div>
+</x-app-layout>
