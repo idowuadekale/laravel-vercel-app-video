@@ -19,7 +19,6 @@
                 <li><a href="{{ route('programs.index') }}" class="transition hover:text-white">Programs</a></li>
                 <li><a href="{{ route('announcements.index') }}" class="transition hover:text-white">Announcements</a></li>
                 <li><a href="{{ route('executives.index') }}" class="transition hover:text-white">Executives</a></li>
-                <li><a href="{{ route('leaders.index') }}" class="transition hover:text-white">Past &amp; present leaders</a></li>
                 <li><a href="{{ route('birthdays.index') }}" class="transition hover:text-white">Birthdays</a></li>
                 <li><a href="{{ route('galleries.index') }}" class="transition hover:text-white">Gallery</a></li>
             </ul>

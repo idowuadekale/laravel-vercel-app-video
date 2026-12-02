@@ -8,7 +8,6 @@ use App\Http\Controllers\BirthdayController;
 use App\Http\Controllers\ExecutiveController;
 use App\Http\Controllers\FaqController;
 use App\Http\Controllers\GalleryController;
-use App\Http\Controllers\LeaderController;
 use App\Http\Controllers\OthersController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProgramController;
@@ -18,6 +17,8 @@ use App\Http\Controllers\SubscriberController;
 use App\Http\Controllers\DeveloperController;
 use App\Http\Controllers\HealthController;
 use App\Http\Controllers\CronController;
+use App\Http\Controllers\ContactMessageController;
+use App\Http\Controllers\GiftController;
 use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\CheckInController;
 use App\Http\Controllers\UnsplashController;
@@ -114,11 +115,6 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::put('birthdays/{birthday}', [BirthdayController::class, 'update'])->name('birthdays.update');
     Route::delete('/birthdays/{birthday}/delete', [BirthdayController::class, 'delete'])->name('birthdays.delete');
     // Leader Operations
-    Route::get('leaders/create', [LeaderController::class, 'create'])->name('leaders.create');
-    Route::post('leaders/store', [LeaderController::class, 'store'])->name('leaders.store');
-    Route::get('leaders/{leader}/edit', [LeaderController::class, 'edit'])->name('leaders.edit');
-    Route::put('leaders/{leader}', [LeaderController::class, 'update'])->name('leaders.update');
-    Route::delete('/leaders/{leader}/delete', [LeaderController::class, 'delete'])->name('leaders.delete');
     // Newsletter Operations
     Route::resource('templates', TemplateController::class);
     Route::get('/createTemp', [TemplateController::class, 'create'])->name('templates.create');
@@ -131,6 +127,13 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::post('/attendance/{program}/checkout-all', [AttendanceController::class, 'checkoutAll'])->name('attendance.checkoutAll');
     Route::post('/attendance/{program}/manual', [AttendanceController::class, 'manual'])->name('attendance.manual');
     Route::get('/attendance/{program}/export', [AttendanceController::class, 'export'])->name('attendance.export');
+    Route::get('/messages', [ContactMessageController::class, 'index'])->name('messages.index');
+    Route::get('/messages/{message}', [ContactMessageController::class, 'show'])->name('messages.show');
+    Route::post('/messages/{message}/replied', [ContactMessageController::class, 'toggleReplied'])->name('messages.replied');
+    Route::delete('/messages/{message}', [ContactMessageController::class, 'destroy'])->name('messages.destroy');
+    Route::get('/gifts', [GiftController::class, 'index'])->name('gifts.index');
+    Route::post('/gifts/{gift}/confirm', [GiftController::class, 'confirm'])->name('gifts.confirm');
+    Route::delete('/gifts/{gift}', [GiftController::class, 'destroy'])->name('gifts.destroy');
     Route::get('/subscribers', [SubscriberController::class, 'index'])->name('subscribers.index');
     Route::get('/subscribers/export', [SubscriberController::class, 'export'])->name('subscribers.export');
     // Program Operations
@@ -188,6 +191,7 @@ Route::post('/contact/send', [OthersController::class, 'sendContact'])->middlewa
 // Subscribe
 Route::post('/subscribe', [OthersController::class, 'subscribe'])->middleware('throttle:6,1')->name('subscribe');
 Route::get('/unsubscribe/{email}', [OthersController::class, 'unsubscribe'])->middleware('signed')->name('unsubscribe');
+Route::post('/unsubscribe/{email}', [OthersController::class, 'unsubscribeConfirm'])->middleware('signed')->name('unsubscribe.confirm');
 // Executive
 Route::get('/executives', [ExecutiveController::class, 'index'])->name('executives.index');
 // Gallery
@@ -198,8 +202,8 @@ Route::get('/program/{program}', [ProgramController::class, 'showPro'])->name('p
 // Announcement
 Route::get('/announcements', [AnnouncementController::class, 'index'])->name('announcements.index');
 Route::get('announcements/{announcement}/show', [AnnouncementController::class, 'show'])->name('announcements.show');
-Route::get('/leaders', [LeaderController::class, 'index'])->name('leaders.index');
 Route::get('/birthdays', [BirthdayController::class, 'index'])->name('birthdays.index');
+Route::post('/gift', [GiftController::class, 'store'])->middleware('throttle:6,1')->name('gift.store');
 Route::get('/checkin/{token}', [CheckInController::class, 'show'])->name('checkin.show');
 Route::post('/checkin/{token}', [CheckInController::class, 'in'])->middleware('throttle:60,1')->name('checkin.in');
 Route::post('/checkin/{token}/out', [CheckInController::class, 'out'])->middleware('throttle:60,1')->name('checkin.out');

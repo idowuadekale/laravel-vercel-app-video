@@ -515,7 +515,7 @@
             <div class="mt-12 grid gap-6 md:grid-cols-2">
                 @foreach ([
                     ['blog/blog-2', 'In case you missed it', 'Church announcement page for every administration', route('announcements.index'), 'bell', 'Stay updated'],
-                    ['hero/past_cns', 'Leadership history', 'Fellowship leaders: past & present', route('leaders.index'), 'users', 'Family reunion'],
+                    ['hero/past_cns', 'Our executives', 'Meet the executives of every campus', route('executives.index'), 'users', 'Ojo, Ikeja and Epe'],
                 ] as [$img, $kicker, $title, $url, $icon, $badge])
                     <a href="{{ $url }}" class="reveal group relative block overflow-hidden rounded-3xl bg-brand-900 text-white" data-delay="{{ $loop->index }}">
                         <img src="{{ cld($img, 900) }}" alt="" loading="lazy" decoding="async" class="aspect-[16/10] w-full object-cover opacity-80 transition duration-700 group-hover:scale-105 group-hover:opacity-60">

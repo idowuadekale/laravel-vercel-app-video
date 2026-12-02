@@ -19,8 +19,7 @@
         $groups[] = ['People', [
             ['Team', 'team.create', 'users', ['team.*']],
             ['Executives', 'executives.create', 'user', ['executives.create', 'executives.edit', 'executives.update', 'executives.addEntry']],
-            ['Other executives', 'secretaries.create', 'user', ['secretaries.*']],
-            ['Past & present leaders', 'leaders.create', 'users', ['leaders.create', 'leaders.edit']],
+            ['Secretaries & assistants', 'secretaries.create', 'user', ['secretaries.*']],
             ['Administration year', 'admin-year.index', 'calendar', ['admin-year.*']],
             ['Birthdays', 'birthdays.create', 'gift', ['birthdays.*']],
         ]];
@@ -32,11 +31,24 @@
             ['Newsletter', 'templates.index', 'mail', ['templates.*']],
             ['Subscribers', 'subscribers.index', 'users', ['subscribers.*']],
         ]];
+        $groups[] = ['Inbox', [
+            ['Messages', 'messages.index', 'mail', ['messages.*']],
+            ['Gift notices', 'gifts.index', 'gift', ['gifts.*']],
+        ]];
     }
 
     $system = [];
     if ($audit) { $system[] = ['Audit trail', 'audit.index', 'shield', ['audit.*']]; }
     if ($accounts) { $system[] = ['Admin accounts', 'superadmin.index', 'users', ['superadmin.*']]; }
+    $badges = [];
+    if ($content) {
+        try {
+            $badges['messages.index'] = \App\Models\ContactMessage::whereNull('read_at')->count();
+            $badges['gifts.index'] = \App\Models\GiftNotice::whereNull('confirmed_at')->count();
+        } catch (\Throwable $e) {
+            // tables not created yet
+        }
+    }
     $errorBadge = 0;
     if ($role === 'developer') {
         $system[] = ['Health', 'developer.health', 'shield', ['developer.health*']];
@@ -46,6 +58,7 @@
         } catch (\Throwable $e) {
             $errorBadge = 0; // table not created yet
         }
+        $badges['developer.health'] = $errorBadge;
     }
     if ($system) { $groups[] = ['System', $system]; }
 @endphp
@@ -71,8 +84,8 @@
                                 class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition {{ $active ? 'bg-white/10 text-white' : 'hover:bg-white/5 hover:text-white' }}">
                                 <x-icon :name="$icon" class="h-[18px] w-[18px] {{ $active ? 'text-gold-300' : 'text-white/45' }}" />
                                 {{ $text }}
-                                @if ($routeName === 'developer.health' && $errorBadge > 0)
-                                    <span class="ml-auto grid h-5 min-w-[1.25rem] place-items-center rounded-full bg-cross-500 px-1.5 text-[11px] font-bold text-white">{{ $errorBadge }}</span>
+                                @if (! empty($badges[$routeName]))
+                                    <span class="ml-auto grid h-5 min-w-[1.25rem] place-items-center rounded-full bg-cross-500 px-1.5 text-[11px] font-bold text-white">{{ $badges[$routeName] }}</span>
                                 @endif
                             </a>
                         </li>

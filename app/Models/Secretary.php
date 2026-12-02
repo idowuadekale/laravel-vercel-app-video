@@ -12,6 +12,7 @@ class Secretary extends Model
         "name",
         "image",
         "position",
+        "campus",
         "instagram",
         "updated_by"
     ];

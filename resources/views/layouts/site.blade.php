@@ -71,11 +71,11 @@
     @include('includes.site.footer')
     @include('includes.site.give-modal')
 
-    @if (session('success') || session('error'))
+    @if (session('success') || session('error') || $errors->any())
         <div x-data="{ show: true }" x-init="setTimeout(() => show = false, 7000)" x-show="show" x-transition x-cloak
             role="status"
             class="fixed right-4 top-24 z-[55] flex max-w-sm items-start gap-3 rounded-2xl px-5 py-4 text-sm font-medium shadow-2xl {{ session('success') ? 'bg-emerald-600 text-white' : 'bg-cross-600 text-white' }}">
-            <span class="flex-1">{{ session('success') ?: session('error') }}</span>
+            <span class="flex-1">{{ session('success') ?: (session('error') ?: $errors->first()) }}</span>
             <button type="button" @click="show = false" aria-label="Dismiss" class="opacity-80 hover:opacity-100">
                 <x-icon name="close" class="h-4 w-4" />
             </button>

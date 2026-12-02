@@ -28,7 +28,7 @@ module.exports = {
         './resources/views/components/admin/**/*.blade.php',
         './resources/views/dashboard.blade.php',
         './resources/views/profile/**/*.blade.php',
-        './resources/views/{audit,superadmin,activities,birthdays,faqs,secretaries,admin,admin_year,templates,subscribers,attendance,developer}/**/*.blade.php',
+        './resources/views/{audit,superadmin,activities,birthdays,faqs,secretaries,admin,admin_year,templates,subscribers,attendance,developer,messages,gifts}/**/*.blade.php',
         './resources/views/{announcements,programs,galleries,leaders,executives}/{create,edit}.blade.php',
         './resources/views/pages/**/*.blade.php',
     ],

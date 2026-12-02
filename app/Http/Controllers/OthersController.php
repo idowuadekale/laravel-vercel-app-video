@@ -8,6 +8,7 @@ use App\Models\Activity;
 use App\Models\AdministrationYear;
 use App\Models\Announcement;
 use App\Models\Birthday;
+use App\Models\ContactMessage;
 use App\Models\Executive;
 use App\Models\Faq;
 use App\Models\HeroImage;
@@ -123,79 +124,70 @@ class OthersController extends Controller
 
     public function sendContact(Request $request)
     {
+        // hidden "website" field: real people leave it empty, form-filling bots do not
+        if ($request->filled('website')) {
+            return redirect()->back()->with('success', 'Message sent successfully!');
+        }
+
         $data = $request->validate([
-            'name' => 'required|string|max:255',
-            'email' => 'required|email',
-            'subject' => 'required|string|max:255',
-            'message' => 'required|string',
+            'name' => 'required|string|max:150',
+            'email' => 'required|email|max:190',
+            'phone' => ['nullable', 'string', 'max:30', 'regex:/^[0-9+\-\s()]{7,30}$/'],
+            'subject' => 'required|string|max:200',
+            'message' => 'required|string|max:5000',
+        ], [
+            'phone.regex' => 'Please enter a valid WhatsApp number, for example 0803 123 4567.',
         ]);
 
-        // Fetch landing settings
-        $landing = LandingPage::first();
+        // 1. keep the message on the platform (this is what matters)
+        $saved = ContactMessage::create($data + ['ip' => $request->ip()]);
 
-        // Receiver logic
-        $receiver = $landing && !empty($landing->email)
-            ? $landing->email
-            : config('app.mail');
+        // 2. tell the team by email; a mail problem must never lose the message or show the visitor an error
+        try {
+            $landing = LandingPage::first();
+            $receiver = $landing && ! empty($landing->email) ? $landing->email : config('app.mail');
+            if ($receiver) {
+                Mail::to($receiver)->send(new ContactMail($data + ['id' => $saved->id]));
+            }
+        } catch (\Throwable $e) {
+            report($e);
+        }
 
-        Mail::to($receiver)->send(new ContactMail($data));
-
-        return redirect()->back()->with('success', 'Message sent successfully!');
+        return redirect()->back()->with('success', 'Thank you! Your message has been received. We will get back to you soon.');
     }
 
-    // Show the admin access
-    public function access()
-    {
-        return view('access');
-    }
-
-    // Handle subscription
     public function subscribe(Request $request)
     {
+        $validated = $request->validate([
+            'email' => 'required|email:rfc|max:190|unique:subscribes,email',
+        ], [
+            'email.required' => 'Please provide your email address.',
+            'email.email' => 'Please provide a valid email address.',
+            'email.unique' => 'This email is already subscribed to our newsletter.',
+        ]);
+
+        $subscriber = Subscribe::create(['email' => strtolower(trim($validated['email']))]);
+
+        // The welcome email is a courtesy: if the mail server hiccups the person is still subscribed.
         try {
-            // Validate email with custom messages
-            $validated = $request->validate([
-                'email' => 'required|email|unique:subscribes,email',
-            ], [
-                'email.required' => 'Please provide your email address.',
-                'email.email' => 'Please provide a valid email address.',
-                'email.unique' => 'This email is already subscribed to our newsletter.',
-            ]);
-
-            // Create subscriber and send welcome email
-            $subscriber = Subscribe::create($validated);
             Mail::to($subscriber->email)->send(new NewsletterSubscription($subscriber->email));
-
-            return back()->with('success', 'Thank you for subscribing! You will now receive updates and communications from LASU CNS CHAPTER. God bless you.');
-        } catch (\Illuminate\Validation\ValidationException $e) {
-            return back()->withErrors($e->validator)->withInput();
-        } catch (\Exception $e) {
-            Log::error("Subscription error: {$e->getMessage()}");
-
-            return back()->with('error', 'Sorry, something went wrong. Please try again later.');
+        } catch (\Throwable $e) {
+            report($e);
         }
-        //     catch (\Exception $e) {
-        //     dd($e->getMessage()); // Shows the actual error message on the screen
-        // }
+
+        return back()->with('success', 'Thank you for subscribing! You will now receive updates and communications from LASU CNS CHAPTER. God bless you.');
     }
 
-    // Optional: Add unsubscribe method
+    /** Link in the emails: only shows a confirmation page (mail scanners "click" links, so nothing is deleted here). */
     public function unsubscribe($email)
     {
-        try {
-            $subscriber = Subscribe::where('email', $email)->first();
+        return view('mail.unsubscribe-confirm', ['email' => $email]);
+    }
 
-            if ($subscriber) {
-                $subscriber->delete();
+    public function unsubscribeConfirm($email)
+    {
+        Subscribe::where('email', $email)->delete();
 
-                return view('mail.unsubscribed')->with('email', $email);
-            }
-
-            return redirect('/')->with('error', 'Email address not found in our subscription list.');
-        } catch (\Exception $e) {
-            Log::error('Unsubscription error: '.$e->getMessage());
-
-            return redirect('/')->with('error', 'Sorry, we encountered an issue unsubscribing your email.');
-        }
+        return view('mail.unsubscribed', ['email' => $email]);
     }
 }

@@ -15,7 +15,6 @@ class SitemapController extends Controller
             [route('programs.index'), 0.9, 'weekly'],
             [route('announcements.index'), 0.8, 'weekly'],
             [route('executives.index'), 0.6, 'monthly'],
-            [route('leaders.index'), 0.5, 'monthly'],
             [route('galleries.index'), 0.6, 'monthly'],
             [route('birthdays.index'), 0.4, 'monthly'],
             [route('contact'), 0.5, 'yearly'],

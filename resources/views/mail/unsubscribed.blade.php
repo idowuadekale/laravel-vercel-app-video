@@ -1,50 +1,16 @@
-<!DOCTYPE html>
-<html lang="en">
+@extends('layouts.site')
+@section('title', 'Unsubscribed | LASU C&S Chapter')
+@section('solid-header', '1')
+@section('head')<meta name="robots" content="noindex, nofollow">@endsection
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Unsubscribed Successfully</title>
-    <style>
-    body {
-        font-family: Arial, sans-serif;
-        text-align: center;
-        padding: 50px;
-        background-color: #f5f5f5;
-    }
-
-    .container {
-        background: white;
-        padding: 30px;
-        border-radius: 8px;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-        max-width: 600px;
-        margin: 0 auto;
-    }
-
-    h1 {
-        color: #4f46e5;
-    }
-
-    p {
-        color: #666666;
-        line-height: 1.6;
-    }
-
-    a {
-        color: #4f46e5;
-        text-decoration: none;
-    }
-    </style>
-</head>
-
-<body>
-    <div class="container">
-        <h1>Unsubscribed Successfully</h1>
-        <p>The email address <strong>{{ $email }}</strong> has been removed from our mailing list.</p>
-        <p>We're sorry to see you go. If this was a mistake, you can resubscribe from our page.</p>
-        <p><a href="{{ url('/') }}">Return to our website</a></p>
-    </div>
-</body>
-
-</html>
+@section('content')
+    <section class="grid min-h-[75svh] place-items-center bg-brand-950 px-5 pb-20 pt-32 text-white">
+        <div class="w-full max-w-md rounded-3xl bg-white p-8 text-center text-brand-950 shadow-2xl sm:p-10">
+            <span class="mx-auto grid h-14 w-14 place-items-center rounded-full bg-emerald-50 text-emerald-600"><x-icon name="check" class="h-7 w-7" /></span>
+            <h1 class="mt-5 font-display text-3xl font-semibold">You are unsubscribed</h1>
+            <p class="mt-3 text-brand-950/65"><strong>{{ $email }}</strong> has been removed from our mailing list. We are sorry to see you go, and you are always welcome back.</p>
+            <a href="{{ route('welcome') }}" class="btn btn-dark mt-7 w-full">Back to the website</a>
+            <p class="mt-4 text-sm text-brand-950/55">Changed your mind? You can subscribe again at the bottom of our home page.</p>
+        </div>
+    </section>
+@endsection

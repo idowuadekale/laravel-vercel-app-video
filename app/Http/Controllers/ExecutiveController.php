@@ -12,12 +12,16 @@ class ExecutiveController extends Controller
 {
     use ManagesRecords;
 
-    private const RULES = [
-        'name' => 'required|string|max:150',
-        'position' => 'required|string|max:150',
-        'instagram' => 'nullable|url',
-        'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:4096',
-    ];
+    private function rules(): array
+    {
+        return [
+            'campus' => ['required', \Illuminate\Validation\Rule::in(array_keys(config('fellowship.campuses')))],
+            'name' => 'required|string|max:150',
+            'position' => 'required|string|max:150',
+            'instagram' => 'nullable|url',
+            'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:4096',
+        ];
+    }
 
     // Display order on the public page; anything else comes after, A-Z.
     private const POSITION_ORDER = [
@@ -50,7 +54,7 @@ class ExecutiveController extends Controller
 
     public function addEntry(Request $request)
     {
-        $this->storeRecord(Executive::class, $request, self::RULES);
+        $this->storeRecord(Executive::class, $request, $this->rules());
 
         return back()->with('success', 'Record created successfully');
     }
@@ -62,7 +66,7 @@ class ExecutiveController extends Controller
 
     public function saveEntry(Executive $executive, Request $request)
     {
-        $this->updateRecord($executive, $request, self::RULES);
+        $this->updateRecord($executive, $request, $this->rules());
 
         return redirect()->route('executives.create')->with('success', 'Record updated successfully!');
     }

@@ -4,7 +4,7 @@
         ['About', route('aboutus'), request()->routeIs('aboutus')],
         ['Programs', route('programs.index'), request()->routeIs('programs.*')],
         ['Announcements', route('announcements.index'), request()->routeIs('announcements.*')],
-        ['Leaders', route('executives.index'), request()->routeIs('executives.index', 'leaders.index')],
+        ['Executives', route('executives.index'), request()->routeIs('executives.index')],
         ['Gallery', route('galleries.index'), request()->routeIs('galleries.index')],
         ['Contact', route('contact'), request()->routeIs('contact')],
     ];

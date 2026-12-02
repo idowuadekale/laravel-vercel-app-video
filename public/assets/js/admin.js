@@ -108,6 +108,51 @@ document.addEventListener('alpine:init', () => {
         },
     }));
 
+    // Filters without page reloads: wrap a filter form (x-ref="form") and a #live-results area in x-data="liveList()".
+    // Text searches start after 3 letters; selects and dates apply at once; pagination links load in place.
+    Alpine.data('liveList', () => ({
+        loading: false,
+        onInput(e) {
+            const el = e.target;
+            if (el.matches('input[type=search], input[type=text]')) {
+                const len = el.value.trim().length;
+                if (len > 0 && len < 3) return;
+            }
+            this.run();
+        },
+        onChange(e) {
+            if (e.target.matches('select, input[type=date], input[type=checkbox]')) this.run();
+        },
+        async run(url) {
+            const form = this.$refs.form;
+            if (!url) {
+                const params = new URLSearchParams(new FormData(form));
+                [...params.keys()].forEach((k) => { if (!params.get(k)) params.delete(k); });
+                const qs = params.toString();
+                url = form.getAttribute('action') + (qs ? '?' + qs : '');
+            }
+            this.loading = true;
+            try {
+                const res = await fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' } });
+                const doc = new DOMParser().parseFromString(await res.text(), 'text/html');
+                const fresh = doc.querySelector('#live-results');
+                if (fresh) {
+                    document.querySelector('#live-results').innerHTML = fresh.innerHTML;
+                    history.replaceState(null, '', url);
+                }
+            } catch (e) { /* keep the current list */ }
+            this.loading = false;
+        },
+        link(e) {
+            const a = e.target.closest('a');
+            if (!a || !a.closest('#live-results') || a.target === '_blank' || a.hasAttribute('data-nolive')) return;
+            const u = new URL(a.href, location.origin);
+            if (u.origin !== location.origin || u.pathname !== location.pathname) return;
+            e.preventDefault();
+            this.run(u.href);
+        },
+    }));
+
     // Unsplash image picker (searches through our own endpoint, the API key stays on the server)
     Alpine.data('unsplashPicker', (cfg) => ({
         open: false, q: '', loading: false, error: '', results: [],

@@ -90,3 +90,29 @@ if (! function_exists('youtube_embed')) {
         return null;
     }
 }
+
+if (! function_exists('cld_email')) {
+    /** Static site image as PNG/JPG for emails (many mail apps cannot show WebP/AVIF). */
+    function cld_email(string $id, int $width = 600, string $format = 'png'): string
+    {
+        return sprintf('https://res.cloudinary.com/%s/image/upload/f_%s,q_auto,c_limit,w_%d/static/%s', config('services.cloudinary.cloud'), $format, $width, $id);
+    }
+}
+
+if (! function_exists('email_img')) {
+    /** Uploaded (Cloudinary) image as a resized JPG for emails. Other URLs are returned unchanged. */
+    function email_img(?string $url, int $width = 1200): ?string
+    {
+        if (! $url) {
+            return null;
+        }
+
+        if (! str_contains($url, 'res.cloudinary.com') || ! str_contains($url, '/image/upload/')) {
+            return $url;
+        }
+
+        $url = preg_replace('~/image/upload/(?:[a-z]{1,3}_[^/]+/)*~', '/image/upload/', $url, 1);
+
+        return preg_replace('~/image/upload/~', '/image/upload/f_jpg,q_75,c_limit,w_'.$width.'/', $url, 1);
+    }
+}

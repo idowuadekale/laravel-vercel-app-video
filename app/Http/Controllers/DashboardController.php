@@ -32,6 +32,13 @@ class DashboardController extends Controller
                 ['Birthdays', Birthday::count(), 'gift', route('birthdays.create')],
             ];
 
+            // inbox tiles (skipped quietly until the tables exist)
+            try {
+                $stats[] = ['New messages', \App\Models\ContactMessage::whereNull('read_at')->count(), 'mail', route('messages.index')];
+                $stats[] = ['Gifts to confirm', \App\Models\GiftNotice::whereNull('confirmed_at')->count(), 'gift', route('gifts.index')];
+            } catch (\Throwable $e) {
+            }
+
             $nextProgram = Program::whereDate('date', '>=', today())->orderBy('date')->orderBy('time')->first();
         }
 

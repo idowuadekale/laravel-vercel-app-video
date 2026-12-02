@@ -4,14 +4,14 @@
  *  - admin, forms, logins and every non-GET request: never touched (offline.html only if the network is down)
  *  Bump VERSION when this file's strategy changes; old caches are deleted on activate.
  */
-const VERSION = 'v5';
+const VERSION = 'v6';
 const STATIC = `static-${VERSION}`;
 const PAGES = `pages-${VERSION}`;
 const KEEP = [STATIC, PAGES];
 const PRECACHE = ['/offline.html', '/icons/icon-192.png', '/icons/icon-512.png'];
 
 // Only these public pages are stored for offline use (everything else, including admin, is network-only)
-const PUBLIC_PAGE = /^\/(?:aboutus|contact|executives|galleries|programs|program\/[^/]+|announcements|announcements\/[^/]+\/show|leaders|birthdays)?$/;
+const PUBLIC_PAGE = /^\/(?:aboutus|contact|executives|galleries|programs|program\/[^/]+|announcements|announcements\/[^/]+\/show|birthdays)?$/;
 
 self.addEventListener('install', (event) => {
     event.waitUntil(

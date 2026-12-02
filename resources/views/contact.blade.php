@@ -14,23 +14,30 @@
                     <div class="grid gap-5 sm:grid-cols-2">
                         <div>
                             <label for="name" class="text-sm font-semibold">Your name</label>
-                            <input id="name" name="name" type="text" value="{{ old('name') }}" required class="mt-2 w-full rounded-2xl border border-brand-900/15 bg-paper px-5 py-3.5 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/30">
+                            <input id="name" name="name" type="text" value="{{ old('name') }}" required maxlength="150" placeholder="Your full name" title="Example: Adebayo Johnson" class="mt-2 w-full rounded-2xl border border-brand-900/15 bg-paper px-5 py-3.5 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/30">
                             @error('name') <p class="mt-1.5 text-sm text-cross-600">{{ $message }}</p> @enderror
                         </div>
                         <div>
                             <label for="email" class="text-sm font-semibold">Email address</label>
-                            <input id="email" name="email" type="email" value="{{ old('email') }}" required class="mt-2 w-full rounded-2xl border border-brand-900/15 bg-paper px-5 py-3.5 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/30">
+                            <input id="email" name="email" type="email" value="{{ old('email') }}" required maxlength="190" placeholder="you@example.com" title="Example: you@example.com" class="mt-2 w-full rounded-2xl border border-brand-900/15 bg-paper px-5 py-3.5 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/30">
                             @error('email') <p class="mt-1.5 text-sm text-cross-600">{{ $message }}</p> @enderror
                         </div>
                     </div>
                     <div class="mt-5">
+                        <label for="phone" class="text-sm font-semibold">WhatsApp number <span class="font-normal text-brand-950/40">(optional)</span></label>
+                        <input id="phone" name="phone" type="tel" inputmode="tel" value="{{ old('phone') }}" maxlength="30" placeholder="0803 123 4567" title="Example: 0803 123 4567. We only use it to reply to you." class="mt-2 w-full rounded-2xl border border-brand-900/15 bg-paper px-5 py-3.5 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/30">
+                        <p class="mt-1.5 text-xs text-brand-950/50">So we can answer you on WhatsApp if that is easier for you.</p>
+                        @error('phone') <p class="mt-1.5 text-sm text-cross-600">{{ $message }}</p> @enderror
+                    </div>
+                    <div class="hidden" aria-hidden="true"><input type="text" name="website" tabindex="-1" autocomplete="off"></div>
+                    <div class="mt-5">
                         <label for="subject" class="text-sm font-semibold">Subject</label>
-                        <input id="subject" name="subject" type="text" value="{{ old('subject') }}" required class="mt-2 w-full rounded-2xl border border-brand-900/15 bg-paper px-5 py-3.5 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/30">
+                        <input id="subject" name="subject" type="text" value="{{ old('subject') }}" required maxlength="200" placeholder="How can we help you?" title="Example: Question about the Friday service" class="mt-2 w-full rounded-2xl border border-brand-900/15 bg-paper px-5 py-3.5 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/30">
                         @error('subject') <p class="mt-1.5 text-sm text-cross-600">{{ $message }}</p> @enderror
                     </div>
                     <div class="mt-5">
                         <label for="message" class="text-sm font-semibold">Message</label>
-                        <textarea id="message" name="message" rows="7" required class="mt-2 w-full rounded-2xl border border-brand-900/15 bg-paper px-5 py-3.5 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/30">{{ old('message') }}</textarea>
+                        <textarea id="message" name="message" rows="7" required maxlength="5000" placeholder="Write your message here..." title="Tell us what you would like us to know" class="mt-2 w-full rounded-2xl border border-brand-900/15 bg-paper px-5 py-3.5 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/30">{{ old('message') }}</textarea>
                         @error('message') <p class="mt-1.5 text-sm text-cross-600">{{ $message }}</p> @enderror
                     </div>
                     <button type="submit" class="btn btn-dark mt-7 w-full sm:w-auto">Send message <x-icon name="arrow-right" class="h-4 w-4" /></button>

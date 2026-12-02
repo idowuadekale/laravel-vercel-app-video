@@ -39,6 +39,13 @@
     .tbl td { @apply border-b border-brand-900/5 px-3 py-3 align-middle; }
     .tbl tr:last-child td { @apply border-b-0; }
     .tbl tbody tr:hover { @apply bg-brand-50/60; }
+    @media (max-width: 639px) {
+        .tbl-stack thead { @apply sr-only; }
+        .tbl-stack tbody tr { @apply mb-3 block rounded-2xl border border-brand-900/10 p-3; }
+        .tbl-stack td { @apply flex items-start justify-between gap-4 border-0 px-1 py-1.5 text-right; }
+        .tbl-stack td[data-label]::before { content: attr(data-label); @apply shrink-0 text-left text-xs font-semibold uppercase tracking-wider text-brand-950/45; }
+        .tbl-stack td:not([data-label]) { @apply block; }
+    }
     .badge { @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold; }
     .btn-sm { @apply !px-4 !py-2 text-xs; }
     .btn-danger { @apply bg-cross-600 text-white hover:bg-cross-700; }
